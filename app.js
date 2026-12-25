@@ -169,7 +169,7 @@ function plan() {
 }
 /* фильтры */
 const FLT = [['t60', 'До часа', r => r.time && r.time <= 60], ['t120', 'До двух часов', r => r.time && r.time <= 120], ['easy', 'Легко', r => r.lvl === 'Легко'], ['air', 'Для аэрогриля', r => AIR[r.id]], ['rated', 'Моя оценка 4–5', r => S.rate[r.id] >= 4],
-  ...['meat', 'nut', 'milk', 'gluten', 'egg', 'soy'].map((k, i) => ['no' + k, ['Без мяса', 'Без орехов', 'Без молочного', 'Без глютена', 'Без яиц', 'Без сои'][i], r => !contains(r.ing.map(x => ({ name: x[2] }))).includes(k)])];
+  ...['meat', 'nut', 'milk', 'gluten', 'egg', 'soy'].map((k, i) => ['no' + k, ['Без мяса', 'Без орехов', 'Без молочного', 'Без глютена', 'Без яиц', 'Без сои'][i], r => !contains(r.ing.map(x => ({ name: x[2] }))).some(h => h === k || k === 'meat' && h === 'fish')])];
 let flt = [];
 function filters() { app.innerHTML = top_('Фильтры', flt.length ? '<button class="chip" data-a="fltx">Сбросить</button>' : '') + `<div class="chips wrap">${FLT.map(f => `<button class="chip ${flt.includes(f[0]) ? 'on' : ''}" data-a="flt" data-k="${f[0]}" aria-pressed="${flt.includes(f[0])}">${f[1]}</button>`).join('')}</div><h2></h2>` + (a => a.length ? grid(a) : empty('Под все условия сразу ничего не подошло'))(all().filter(r => FLT.every(f => !flt.includes(f[0]) || f[2](r)))); }
 function mine() {
