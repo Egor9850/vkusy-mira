@@ -1,13 +1,14 @@
 // V меняй при каждом выпуске. Фото лежат отдельно и повторно не скачиваются: новому фото давай новое имя
-const V = 'vkusy-16', IMG = 'vkusy-img';
+const V = 'vkusy-17', IMG = 'vkusy-img';
 const FILES = ['./', 'index.html', 'style.css', 'data.js', 'calc.js', 'kitchen.js', 'app.js', 'manifest.json', 'icons/180.png', 'icons/192.png', 'icons/512.png',
-  ...['ru', 'ua', 'kz', 'ar', 'it', 'tr', 'jp', 'mx', 'quick', 'lost', 'names'].map(f => 'recipes/' + f + '.js')];
+  ...['ru', 'ua', 'kz', 'ar', 'it', 'tr', 'jp', 'mx', 'cn', 'kr', 'quick', 'lost', 'names'].map(f => 'recipes/' + f + '.js')];
 const PICS = ('adj imer khin khar badr chakh lobio pela tkem tarkh szech ' +
   'shchi olivier vinegret pelmeni stroganov bliny pirozhki syrniki medovik mors borshch varenyky holubtsi kyiv deruny banosh pampushky nalysnyky zapekanka uzvar ' +
   'beshbarmak kuyrdak lagman manty plov samsa baursak sorpa zhent kazshai hummus falafel tabbouleh baba shakshuka lentil kabsa shawarma basbousa limonana ' +
   'qfarsh qballs qeggs qrice qomlet qpasta qpotato qtoast garum libum mersu blancmange sbiten hypocras pudpop chocotaco archdeluxe greenketchup orbitz ' +
   'margherita carbonara bolognese lasagne risotto gnocchi minestrone focaccia tiramisu pannacotta iskender kofte lahmacun pide menemen imambayildi dolma simit baklava ayran ' +
-  'ramen maki onigiri teriyaki tonkatsu gyoza okonomiyaki miso jcurry mochi tacos burrito quesadilla enchiladas chili guacamole salsa nachos churros horchata').split(' ').map(f => 'img/' + f + '.jpg');
+  'ramen maki onigiri teriyaki tonkatsu gyoza okonomiyaki miso jcurry mochi tacos burrito quesadilla enchiladas chili guacamole salsa nachos churros horchata ' +
+  'kungpao sweetsour mapo chowmein wonton baozi tomatoegg scallion hotsour eggtart bibimbap bulgogi kimchi jjigae tteokbokki kimbap japchae kfc pajeon hotteok').split(' ').map(f => 'img/' + f + '.jpg');
 async function pics() { const c = await caches.open(IMG); for (const p of PICS) if (!await c.match(p)) await c.add(p).catch(() => {}); }
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('vkusy-') && n !== V && n !== IMG).map(n => caches.delete(n)))).then(() => self.clients.claim())));

@@ -9,7 +9,9 @@ const CUISINES = {
   it: { name: 'Итальянская', region: 'Европа', img: 'img/margherita.jpg' },
   tr: { name: 'Турецкая', region: 'Ближний Восток', img: 'img/lahmacun.jpg' },
   jp: { name: 'Японская', region: 'Азия', img: 'img/ramen.jpg' },
-  mx: { name: 'Мексиканская', region: 'Америка', img: 'img/tacos.jpg' }
+  mx: { name: 'Мексиканская', region: 'Америка', img: 'img/tacos.jpg' },
+  cn: { name: 'Китайская', region: 'Азия', img: 'img/baozi.jpg' },
+  kr: { name: 'Корейская', region: 'Азия', img: 'img/bibimbap.jpg' }
 };
 const CATS = [
   ['lost', 'Утерянное'], ['quick', 'Быстрое'], ['soup', 'Супы'], ['main', 'Основное'], ['snack', 'Закуски'], ['bake', 'Выпечка'],
