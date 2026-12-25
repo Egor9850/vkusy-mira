@@ -5,7 +5,9 @@ const CUISINES = {
   ru: { name: 'Русская', region: 'Европа', img: 'img/bliny.jpg' },
   ua: { name: 'Украинская', region: 'Европа', img: 'img/borshch.jpg' },
   kz: { name: 'Казахская', region: 'Средняя Азия', img: 'img/plov.jpg' },
-  ar: { name: 'Арабская', region: 'Ближний Восток', img: 'img/kabsa.jpg' }
+  ar: { name: 'Арабская', region: 'Ближний Восток', img: 'img/kabsa.jpg' },
+  it: { name: 'Итальянская', region: 'Европа', img: 'img/margherita.jpg' },
+  tr: { name: 'Турецкая', region: 'Ближний Восток', img: 'img/lahmacun.jpg' }
 };
 const CATS = [
   ['lost', 'Утерянное'], ['quick', 'Быстрое'], ['soup', 'Супы'], ['main', 'Основное'], ['snack', 'Закуски'], ['bake', 'Выпечка'],

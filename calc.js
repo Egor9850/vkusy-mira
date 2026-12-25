@@ -29,7 +29,7 @@ function amount(q, unit, name, k, exact) {
   let v = q * k;
   if (exact) return (String(+(+q).toFixed(2)).replace('.', ',') + ' ' + (unit || '')).trim();
   if (/^яйц|^яиц|^желт/i.test(name)) v = Math.max(1, Math.round(v));
-  else if (unit === 'г' || unit === 'мл') v = v >= 100 ? Math.round(v / 5) * 5 : v >= 10 ? Math.round(v) : Math.round(v * 2) / 2 || .5;
+  else if (unit === 'г' || unit === 'мл') v = v < 1 ? Math.max(.1, Math.round(v * 10) / 10) : v >= 100 ? Math.round(v / 5) * 5 : v >= 10 ? Math.round(v) : Math.round(v * 2) / 2 || .5;
   else if (unit === 'шт' || unit === 'зуб.') v = Math.max(.5, Math.round(v * 2) / 2);
   else v = Math.max(.25, Math.round(v * 4) / 4);
   let u = unit;
