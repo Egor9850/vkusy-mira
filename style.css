@@ -71,3 +71,4 @@ label{display:block;margin:16px 0 6px;color:var(--dim);font-size:15px}
 .pl{display:flex;align-items:center;gap:8px;margin-top:12px}.pl>button:first-child{flex:1;display:flex;align-items:center;gap:12px}.pl i{flex:none;width:58px;height:58px;border-radius:12px;overflow:hidden;background:var(--card2)}.pl i img{width:100%;height:100%;object-fit:cover;display:block}.pl .noimg{font-size:24px}.pl small{display:block;font-size:14px}.pl .x{width:44px}
 #fgo{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:3;margin-top:18px;box-shadow:0 6px 24px #0008}#fgo[hidden]{display:none}#fr{scroll-margin-top:20px}
 .chips+.hero{margin-top:18px}
+.cu{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cu .hero{margin:0;width:100%;height:auto;aspect-ratio:1}.cu .hero img{height:100%}.cu .hero span{left:12px;right:12px;bottom:12px;font-size:14px}.cu .hero b{font-size:20px}

@@ -57,7 +57,7 @@ function home() {
   <div class="row"><input id="q" type="search" placeholder="Блюдо или продукт" aria-label="Поиск" autocomplete="off"><button class="btn" style="flex:none;width:auto" data-a="filters">Фильтры</button></div>
   <div id="res"></div><div id="hm"><div class="chips">${cats.map(c => `<button class="chip" data-a="go" data-h="/cat/${c[0]}">${c[1]}</button>`).join('')}</div>
   <button class="hero" data-a="go" data-h="/cat/quick"><img src="img/qrice.jpg" alt=""><span><b>Быстрое из того, что дома</b>${RECIPES.filter(r => r.cat.includes('quick')).length} блюд до 30 минут</span></button>
-  <h2>Кухни</h2>${cu.map(([k, c]) => `<button class="hero" data-a="go" data-h="/c/${k}"><img src="${c.img}" alt=""><span><b>${c.name}</b>${RECIPES.filter(r => r.c === k).length} рецептов</span></button>`).join('')}
+  <h2>Кухни</h2><div class="cu">${cu.map(([k, c]) => `<button class="hero" data-a="go" data-h="/c/${k}"><img src="${c.img}" alt=""><span><b>${c.name}</b>${RECIPES.filter(r => r.c === k).length} рецептов</span></button>`).join('')}</div>
   <div class="row gap"><button class="btn pri" data-a="lucky">Удиви меня</button><button class="btn" data-a="go" data-h="/tech">Приёмы</button></div>
   <h2>Утерянное</h2>${RECIPES.filter(r => r.lost).map(r => `<button class="hero" data-a="go" data-h="/r/${r.id}"><img src="${photo(r)}" alt=""><span><b>${r.name}</b>${r.lost.when}</span></button>`).join('')}</div>`;
 }
