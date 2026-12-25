@@ -83,7 +83,7 @@ function recipe(id) {
   const nu = nutrition(v.ing, v.serv), bad = S.avoid.filter(a => contains(v.ing).includes(a)), st = S.rate[id] || 0, canAir = !!AIR[id], oven = hasOven(r);
   app.innerHTML = `<div class="ph">${pic(r)}<div class="bar">${ib('back', 'back', 'Назад')}<u></u>${ib('fav', 'heart', 'Избранное', S.fav.includes(id))}${ib('want', 'flag', 'Хочу приготовить', S.want.includes(id))}${ib('more', 'more', 'Ещё')}</div></div>
   <h1>${esc(r.name)}</h1><div class="meta">${v.time ? `<span>${hm(v.time)}${r.extra ? ' ' + esc(r.extra) : ''}</span>` : ''}${r.act ? `<span>руками ${hm(r.act)}</span>` : ''}${r.lvl ? `<span>${esc(r.lvl)}</span>` : ''}${cooked ? `<span>приготовлено: ${cooked}</span>` : ''}</div>
-  ${r.lost ? `<span class="tag">${TRUST[r.lost.trust]}</span><p class="gap">${esc(r.lost.story)}</p>` : ''}
+  ${r.lost ? `<span class="tag">${TRUST[r.lost.trust]}</span><p class="gap">${esc(r.lost.story)}</p>${r.lost.taste ? `<div class="box" style="margin-bottom:14px"><b>Как это было на вкус</b><p>${esc(r.lost.taste)}</p>${r.lost.label ? `<b>Что было на этикетке</b><p>${esc(r.lost.label)}</p>` : ''}</div>` : ''}` : ''}
   ${bad.length ? `<p class="warn">В составе есть: ${bad.map(a => AVOID[a].toLowerCase()).join(', ')}</p>` : ''}
   <div class="row"><button class="btn pri" data-a="go" data-h="/cook/${esc(id)}">Готовить</button><button class="btn" data-a="planadd">В план</button></div>
   <div class="box"><div class="seg" role="group" aria-label="На чём готовишь"><button data-a="cooker" data-k="oven" class="${v.air ? '' : 'on'}" aria-pressed="${!v.air}">Плита и духовка</button><button data-a="cooker" data-k="air" class="${v.air ? 'on' : ''}" aria-pressed="${v.air}">Аэрогриль</button></div>
@@ -175,7 +175,7 @@ function filters() { app.innerHTML = top_('Фильтры', flt.length ? '<butto
 function mine() {
   const s = (t, a) => a.length ? `<h2>${t}</h2>${grid(a)}` : '', g = a => a.map(find).filter(Boolean);
   app.innerHTML = `<div class="top"><h1>Моё</h1>${ib('settings', 'set', 'Настройки')}</div>${E ? '<button class="btn gap" style="margin:0 0 10px" data-a="go" data-h="/edit">Продолжить начатый рецепт</button>' : ''}<div class="row"><button class="btn pri" data-a="new">Написать рецепт</button><button class="btn" data-a="paste">Вставить текст</button></div>
-  ${s('Мои рецепты', MY)}${Object.entries(S.cols).map(([n, a]) => s(esc(n), g(a))).join('')}${s('Избранное', g(S.fav))}${s('Хочу приготовить', g(S.want))}${s('Уже готовил(а)', g(Object.keys(S.cooked)))}`;
+  ${s('Мои рецепты', MY)}${Object.entries(S.cols).map(([n, a]) => s(esc(n), g(a))).join('')}${s('Избранное', g(S.fav))}${s('Хочу приготовить', g(S.want))}${s('Уже готовилось', g(Object.keys(S.cooked)))}`;
 }
 function tech() { app.innerHTML = top_('Приёмы') + Object.entries(TECH).map(([k, t]) => `<button class="ing" data-a="tech" data-v="${k}"><span><b>${t.name}</b><small>${RECIPES.filter(r => r.steps.some(s => s.v === k)).map(r => r.name).join(', ')}</small></span><em>${t.e - t.s} сек</em></button>`).join(''); }
 const UNITS = ['г', 'мл', 'шт', 'ч. л.', 'ст. л.', 'зуб.', ''];
