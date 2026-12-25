@@ -1,7 +1,7 @@
 // V меняй при каждом выпуске. Фото лежат отдельно и повторно не скачиваются: новому фото давай новое имя
-const V = 'vkusy-19', IMG = 'vkusy-img';
+const V = 'vkusy-20', IMG = 'vkusy-img';
 const FILES = ['./', 'index.html', 'style.css', 'data.js', 'calc.js', 'kitchen.js', 'app.js', 'manifest.json', 'icons/180.png', 'icons/192.png', 'icons/512.png',
-  ...['ru', 'ua', 'kz', 'ar', 'it', 'tr', 'jp', 'mx', 'cn', 'kr', 'th', 'in', 'gr', 'de', 'quick', 'lost', 'names'].map(f => 'recipes/' + f + '.js')];
+  ...['ru', 'ua', 'kz', 'ar', 'it', 'tr', 'jp', 'mx', 'cn', 'kr', 'th', 'in', 'gr', 'de', 'fr', 'us', 'quick', 'lost', 'names'].map(f => 'recipes/' + f + '.js')];
 const PICS = ('adj imer khin khar badr chakh lobio pela tkem tarkh szech ' +
   'shchi olivier vinegret pelmeni stroganov bliny pirozhki syrniki medovik mors borshch varenyky holubtsi kyiv deruny banosh pampushky nalysnyky zapekanka uzvar ' +
   'beshbarmak kuyrdak lagman manty plov samsa baursak sorpa zhent kazshai hummus falafel tabbouleh baba shakshuka lentil kabsa shawarma basbousa limonana ' +
@@ -10,7 +10,8 @@ const PICS = ('adj imer khin khar badr chakh lobio pela tkem tarkh szech ' +
   'ramen maki onigiri teriyaki tonkatsu gyoza okonomiyaki miso jcurry mochi tacos burrito quesadilla enchiladas chili guacamole salsa nachos churros horchata ' +
   'kungpao sweetsour mapo chowmein wonton baozi tomatoegg scallion hotsour eggtart bibimbap bulgogi kimchi jjigae tteokbokki kimbap japchae kfc pajeon hotteok ' +
   'padthai tomyum tomkha greencurry massaman krapow somtam satay friedrice mangorice butterchicken tikka biryani palak dal chana samosa naan raita mangolassi ' +
-  'moussaka souvlaki gyros greeksalad tzatziki spanakopita pastitsio avgolemono fasolada loukoumades schnitzel sauerbraten rouladen kaesespaetzle kartoffelsalat reibekuchen currywurst linsensuppe brezel schwarzwald').split(' ').map(f => 'img/' + f + '.jpg');
+  'moussaka souvlaki gyros greeksalad tzatziki spanakopita pastitsio avgolemono fasolada loukoumades schnitzel sauerbraten rouladen kaesespaetzle kartoffelsalat reibekuchen currywurst linsensuppe brezel schwarzwald ' +
+  'onionsoup quiche bourguignon coqauvin ratatouille gratin croque crepes cremebrulee mousse burger ribs pulledpork maccheese buffalo coleslaw pancakes cheesecake brownies cookies').split(' ').map(f => 'img/' + f + '.jpg');
 async function pics() { const c = await caches.open(IMG); for (const p of PICS) if (!await c.match(p)) await c.add(p).catch(() => {}); }
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('vkusy-') && n !== V && n !== IMG).map(n => caches.delete(n)))).then(() => self.clients.claim())));
