@@ -1,10 +1,14 @@
 // Каталог. Ингредиент: [количество, единица, название, по-немецки]
 // Шаг: {t: текст, m: минуты таймера, v: приём}
 const CUISINES = {
-  ge: { name: 'Грузинская', region: 'Кавказ', img: 'img/adj.jpg' }
+  ge: { name: 'Грузинская', region: 'Кавказ', img: 'img/adj.jpg' },
+  ru: { name: 'Русская', region: 'Европа', img: 'img/bliny.jpg' },
+  ua: { name: 'Украинская', region: 'Европа', img: 'img/borshch.jpg' },
+  kz: { name: 'Казахская', region: 'Средняя Азия', img: 'img/plov.jpg' },
+  ar: { name: 'Арабская', region: 'Ближний Восток', img: 'img/kabsa.jpg' }
 };
 const CATS = [
-  ['soup', 'Супы'], ['main', 'Основное'], ['snack', 'Закуски'], ['bake', 'Выпечка'],
+  ['quick', 'Быстрое'], ['soup', 'Супы'], ['main', 'Основное'], ['snack', 'Закуски'], ['bake', 'Выпечка'],
   ['dessert', 'Десерты'], ['drink', 'Напитки'], ['sauce', 'Соусы'], ['breakfast', 'Завтраки']
 ];
 const TECH = {

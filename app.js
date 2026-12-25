@@ -25,7 +25,7 @@ function photo(r) {
   return /^img\/[\w.-]+$/.test(r.img || '') ? r.img : '';
 }
 const dropUrl = id => { if (urls[id]) URL.revokeObjectURL(urls[id]); delete urls[id]; };
-const pic = r => photo(r) ? `<img src="${photo(r)}" alt="${esc(r.name)}">` : `<div class="noimg">${esc((r.name || '?')[0])}</div>`;
+const pic = r => photo(r) ? `<img src="${photo(r)}" alt="${esc(r.name)}" loading="lazy" decoding="async">` : `<div class="noimg">${esc((r.name || '?')[0])}</div>`;
 async function shrink(file) {
   const u = URL.createObjectURL(file), im = new Image();
   try { im.src = u; await im.decode(); } finally { URL.revokeObjectURL(u); }
@@ -56,6 +56,7 @@ function home() {
   app.innerHTML = `<div class="top"><h1 style="font-size:34px">Вкусы мира</h1>${ib('settings', 'set', 'Настройки')}</div>
   <div class="row"><input id="q" type="search" placeholder="Блюдо или продукт" aria-label="Поиск" autocomplete="off"><button class="btn" style="flex:none;width:auto" data-a="filters">Фильтры</button></div>
   <div id="res"></div><div id="hm"><div class="chips">${cats.map(c => `<button class="chip" data-a="go" data-h="/cat/${c[0]}">${c[1]}</button>`).join('')}</div>
+  <button class="hero" data-a="go" data-h="/cat/quick"><img src="img/qrice.jpg" alt=""><span><b>Быстрое из того, что дома</b>${RECIPES.filter(r => r.cat.includes('quick')).length} блюд до 30 минут</span></button>
   <h2>Кухни</h2>${cu.map(([k, c]) => `<button class="hero" data-a="go" data-h="/c/${k}"><img src="${c.img}" alt=""><span><b>${c.name}</b>${RECIPES.filter(r => r.c === k).length} рецептов</span></button>`).join('')}
   <div class="row gap"><button class="btn pri" data-a="lucky">Удиви меня</button><button class="btn" data-a="go" data-h="/tech">Приёмы</button></div>
   <h2>Утерянное</h2>${RECIPES.filter(r => r.lost).map(r => `<button class="hero" data-a="go" data-h="/r/${r.id}"><img src="${photo(r)}" alt=""><span><b>${r.name}</b>${r.lost.when}</span></button>`).join('')}</div>`;
@@ -137,14 +138,18 @@ function cook(id) {
   <div class="row"><button class="btn" data-a="cprev" ${cookI ? '' : 'disabled style="opacity:.35"'}>Назад</button><button class="btn pri" data-a="${last ? 'cdone' : 'cnext'}">${last ? 'Готово!' : 'Дальше'}</button></div>`;
 }
 const STAPLE = /^(сол[ьи]|вода$|сахар|перец чёрный|масло растительное)/i;
+const needOf = r => [...new Set(r.ing.filter(i => i[2] && !i[4]).map(i => same(i[2])))].filter(n => !STAPLE.test(n));
 function fridge() {
-  app.innerHTML = `<div class="top"><h1>Что есть дома?</h1>${S.fridge.length ? '<button class="chip" data-a="fclear">Сбросить</button>' : ''}</div><input id="fq" type="search" placeholder="Найти продукт" aria-label="Найти продукт" value="${esc(fq)}"><div id="fl"></div><div id="fr"></div>`; fridgeUp();
+  app.innerHTML = `<div class="top"><h1>Что есть дома?</h1>${S.fridge.length ? '<button class="chip" data-a="fclear">Сбросить</button>' : ''}</div><input id="fq" type="search" placeholder="Найти продукт" aria-label="Найти продукт" value="${esc(fq)}"><div id="fl"></div><button class="btn pri" id="fgo" data-a="fgo" hidden></button><div id="fr"></div>`; fridgeUp();
 }
 function fridgeUp() {
-  const names = [...new Set(all().flatMap(r => r.ing.map(i => i[2])))].filter(n => n && !STAPLE.test(n)).sort((a, b) => a.localeCompare(b, 'ru'));
-  $('#fl').innerHTML = `<div class="chips wrap">${names.filter(n => S.fridge.includes(n) || norm(n).includes(norm(fq))).map(n => `<button class="chip ${S.fridge.includes(n) ? 'on' : ''}" data-a="fr" data-n="${esc(n)}" aria-pressed="${S.fridge.includes(n)}">${esc(n)}</button>`).join('')}</div>`;
-  const a = all().filter(r => !avoids(r).length).map(r => { const need = [...new Set(r.ing.map(i => i[2]))].filter(n => n && !STAPLE.test(n)), miss = need.filter(n => !S.fridge.includes(n)); return { r, miss, have: need.length - miss.length, p: need.length ? 1 - miss.length / need.length : 0 }; }).filter(x => x.have).sort((a, b) => a.miss.length - b.miss.length || b.p - a.p);
-  $('#fr').innerHTML = a.length ? `<h2>Можно приготовить</h2><div class="grid">${a.map(x => card(x.r, x.miss.length ? 'Не хватает: ' + esc(x.miss.slice(0, 3).join(', ').toLowerCase()) + (x.miss.length > 3 ? ` и ещё ${x.miss.length - 3}` : '') : 'Всё есть!')).join('')}</div>` : '';
+  S.fridge = [...new Set(S.fridge.map(same))];
+  const names = [...new Set([...S.fridge, ...all().flatMap(r => r.ing.map(i => same(i[2])))])].filter(n => n && !STAPLE.test(n)).sort((a, b) => a.localeCompare(b, 'ru')), hit = n => S.fridge.includes(n) || norm(n).includes(norm(fq)) || (fq.length > 2 && norm(fq).includes(norm(n)));
+  $('#fl').innerHTML = Object.keys(AISLES).map(k => { const g = names.filter(n => aisleOf(n) === k && hit(n)); return g.length ? `<h3 style="margin:22px 0 0">${AISLES[k]}</h3><div class="chips wrap" style="margin-top:10px">${g.map(n => `<button class="chip ${S.fridge.includes(n) ? 'on' : ''}" data-a="fr" data-n="${esc(n)}" aria-pressed="${S.fridge.includes(n)}">${esc(n)}</button>`).join('')}</div>` : ''; }).join('');
+  const a = all().filter(r => !avoids(r).length).map(r => { const need = needOf(r), miss = need.filter(n => !S.fridge.includes(n)); return { r, miss, have: need.length - miss.length, p: need.length ? 1 - miss.length / need.length : 0 }; }).filter(x => x.have).sort((a, b) => a.miss.length - b.miss.length || b.p - a.p);
+  const near = a.filter(x => x.miss.length <= 2).length;
+  $('#fgo').hidden = !a.length; $('#fgo').textContent = near ? 'Показать блюда: ' + near : 'Показать похожие блюда';
+  $('#fr').innerHTML = a.length ? `<h2>Можно приготовить</h2><div class="grid">${a.slice(0, 24).map(x => card(x.r, x.miss.length ? 'Не хватает: ' + esc(x.miss.slice(0, 3).join(', ').toLowerCase()) + (x.miss.length > 3 ? ` и ещё ${x.miss.length - 3}` : '') : 'Всё есть!')).join('')}</div>` : '';
 }
 function shop() {
   const g = {}; S.shop.forEach((i, n) => (g[aisleOf(i.name)] ||= []).push([i, n]));
@@ -286,6 +291,7 @@ const A = {
   edelok: () => { const id = E.r.id; MY = MY.filter(r => r.id !== id); delete PH[id]; dropUrl(id); S.fav = S.fav.filter(x => x !== id); S.want = S.want.filter(x => x !== id); delete S.cooked[id]; delete S.notes[id]; delete S.cfg[id]; delete S.rate[id]; saveMy(); savePh(); save(); E = null; closeSheet(); location.replace('#/my'); },
   cnext: () => { window.speechSynthesis?.cancel(); cookI++; keep(0); }, cprev: () => { if (cookI) cookI--; keep(0); }, cookx: () => A.back(), cdone: () => { const id = R.id; cookI = 0; S.cooked[id] = (S.cooked[id] || 0) + 1; S.want = S.want.filter(x => x !== id); save(); toast('Приятного аппетита!'); location.replace('#/r/' + id); },
   cooking: () => { const r = find(R.id); sheet(`<div class="top"><h3 style="flex:1">Продукты</h3>${ib('close', 'x', 'Закрыть')}</div>${view(r).ing.filter(i => !i.off).map(i => `<div class="ing"><span>${esc(i.name)}</span><em>${esc(qty(i, r))}</em></div>`).join('')}`); },
+  fgo: () => $('#fr').scrollIntoView(),
   fr: d => { tog(S.fridge, d.n); save(); fridgeUp(); }, fclear: () => { S.fridge = []; save(); keep(); },
   sdone: d => { S.shop[d.i].done = !S.shop[d.i].done; save(); keep(); }, sclean: () => { S.shop = S.shop.filter(i => !i.done); save(); keep(); },
   settings: () => { const seg = (a, v, o) => `<div class="seg">${o.map(([k, n]) => `<button data-a="${a}" data-v="${k}" class="${String(v) === String(k) ? 'on' : ''}" aria-pressed="${String(v) === String(k)}">${n}</button>`).join('')}</div>`;
@@ -327,4 +333,4 @@ let pos = {}, cur = location.hash; history.scrollRestoration = 'manual';
 addEventListener('scroll', () => { pos[cur] = scrollY; }, { passive: true });
 addEventListener('hashchange', () => { closeSheet(); if (!cur.startsWith('#/cook')) cookI = 0; cur = location.hash; const y = pos[cur] || 0; route(); scrollTo(0, /^#\/(c|cat)\/|^#\/?$|^$/.test(cur) ? y : 0); });
 openDB().catch(() => toast('Память недоступна: свои рецепты не сохранятся')).finally(() => { theme(); route(); });
-if ('serviceWorker' in navigator && !/[?&]nosw/.test(location.search)) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && !/[?&]nosw/.test(location.search)) { navigator.serviceWorker.register('sw.js'); navigator.serviceWorker.ready.then(r => r.active?.postMessage('pics')); }
