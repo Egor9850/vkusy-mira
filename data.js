@@ -96,7 +96,7 @@ const RECIPES = [
   ]
 },
 {
-  id: 'chakhokhbili', name: 'Чахохбили', c: 'ge', cat: ['main'], img: 'img/chakh.svg', serv: 4, time: 75, act: 30, lvl: 'Легко',
+  id: 'chakhokhbili', name: 'Чахохбили', c: 'ge', cat: ['main'], img: 'img/chakh.jpg', serv: 4, time: 75, act: 30, lvl: 'Легко',
   ing: [
     [1200, 'г', 'Курица кусками', 'Hähnchenteile'], [400, 'г', 'Лук репчатый', 'Zwiebeln'], [800, 'г', 'Помидоры', 'Tomaten'],
     [30, 'г', 'Масло сливочное', 'Butter'], [3, 'зуб.', 'Чеснок', 'Knoblauch'], [30, 'г', 'Кинза', 'Koriander (frisch)'],
@@ -131,7 +131,7 @@ const RECIPES = [
   ]
 },
 {
-  id: 'lobio', name: 'Лобио', c: 'ge', cat: ['main', 'soup'], img: 'img/lobio.svg', serv: 4, time: 110, act: 25, lvl: 'Легко', extra: 'и ночь на замачивание',
+  id: 'lobio', name: 'Лобио', c: 'ge', cat: ['main', 'soup'], img: 'img/lobio.jpg', serv: 4, time: 110, act: 25, lvl: 'Легко', extra: 'и ночь на замачивание',
   ing: [
     [400, 'г', 'Фасоль красная сухая', 'Kidneybohnen (getrocknet)'], [200, 'г', 'Лук репчатый', 'Zwiebeln'], [80, 'г', 'Орехи грецкие', 'Walnüsse'],
     [3, 'зуб.', 'Чеснок', 'Knoblauch'], [30, 'г', 'Кинза', 'Koriander (frisch)'], [1, 'ч. л.', 'Кориандр молотый', 'Koriander (gemahlen)'],
@@ -149,7 +149,7 @@ const RECIPES = [
   ]
 },
 {
-  id: 'pelamushi', name: 'Пеламуши', c: 'ge', cat: ['dessert'], img: 'img/pela.svg', serv: 4, time: 210, act: 25, lvl: 'Легко',
+  id: 'pelamushi', name: 'Пеламуши', c: 'ge', cat: ['dessert'], img: 'img/pela.jpg', serv: 4, time: 210, act: 25, lvl: 'Легко',
   ing: [
     [1000, 'мл', 'Сок виноградный тёмный', 'Roter Traubensaft'], [80, 'г', 'Мука кукурузная тонкая', 'Maismehl (fein)'],
     [40, 'г', 'Мука пшеничная', 'Weizenmehl'], [2, 'ст. л.', 'Сахар', 'Zucker'], [50, 'г', 'Орехи грецкие', 'Walnüsse']
@@ -163,7 +163,7 @@ const RECIPES = [
   ]
 },
 {
-  id: 'tkemali', name: 'Ткемали', c: 'ge', cat: ['sauce'], img: 'img/tkem.svg', serv: 10, time: 70, act: 30, lvl: 'Легко',
+  id: 'tkemali', name: 'Ткемали', c: 'ge', cat: ['sauce'], img: 'img/tkem.jpg', serv: 10, time: 70, act: 30, lvl: 'Легко',
   ing: [
     [1000, 'г', 'Сливы кислые', 'Saure Pflaumen'], [100, 'мл', 'Вода', 'Wasser'], [4, 'зуб.', 'Чеснок', 'Knoblauch'],
     [40, 'г', 'Кинза', 'Koriander (frisch)'], [30, 'г', 'Укроп', 'Dill'], [5, 'г', 'Мята (вместо омбало)', 'Minze'],
@@ -179,7 +179,7 @@ const RECIPES = [
   ]
 },
 {
-  id: 'tarkhun', name: 'Домашний тархун', c: 'ge', cat: ['drink'], img: 'img/tarkh.svg', serv: 4, time: 45, act: 15, lvl: 'Легко',
+  id: 'tarkhun', name: 'Домашний тархун', c: 'ge', cat: ['drink'], img: 'img/tarkh.jpg', serv: 4, time: 45, act: 15, lvl: 'Легко',
   ing: [
     [50, 'г', 'Тархун (эстрагон)', 'Estragon (frisch)'], [100, 'г', 'Сахар', 'Zucker'], [150, 'мл', 'Вода', 'Wasser'],
     [1, 'шт', 'Лимон', 'Zitrone'], [1200, 'мл', 'Вода газированная', 'Sprudelwasser']
@@ -192,7 +192,7 @@ const RECIPES = [
   ]
 },
 {
-  id: 'szechuan98', name: 'Тот самый сычуаньский соус', c: null, cat: ['sauce'], img: 'img/szech.svg', serv: 8, time: 45, act: 20, lvl: 'Средне',
+  id: 'szechuan98', name: 'Тот самый сычуаньский соус', c: null, cat: ['sauce'], img: 'img/szech.jpg', serv: 8, time: 45, act: 20, lvl: 'Средне',
   lost: { trust: 'guess', when: 'США, 1998', story: 'Макдональдс выпустил его к мультфильму «Мулан» и вскоре убрал. В 2017 году о соусе вспомнили в «Рике и Морти», и его ненадолго вернули, а очереди были огромные. Настоящий рецепт компания не раскрывала. Этот вариант собран по домашним попыткам повторить вкус: сладкий, солёный, с имбирём и кислинкой.' },
   ing: [
     [350, 'мл', 'Вода', 'Wasser'], [120, 'мл', 'Соевый соус', 'Sojasoße'], [75, 'г', 'Сахар', 'Zucker'], [15, 'г', 'Имбирь свежий', 'Ingwer (frisch)'],

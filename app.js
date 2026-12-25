@@ -4,13 +4,13 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const I = {
   back: '<path d="M15 5l-7 7 7 7"/>', heart: '<path d="M12 20S4 15 4 9a4.3 4.3 0 0 1 8-2.2A4.3 4.3 0 0 1 20 9c0 6-8 11-8 11Z"/>', flag: '<path d="M6 21V4h12l-3 4 3 4H6"/>',
   home: '<path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/>', fridge: '<path d="M6 3h12v18H6zM6 10h12M9 6v1M9 13v3"/>', cart: '<path d="M3 4h3l2 11h10l2-8H7"/><circle cx="9" cy="19" r="1"/><circle cx="17" cy="19" r="1"/>',
-  me: '<path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6"/>', more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', set: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'
+  me: '<path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6"/>', cal: '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>', more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', set: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'
 };
 const ico = (n, f) => `<svg viewBox="0 0 24 24" class="${f ? 'f' : ''}" aria-hidden="true">${I[n]}</svg>`;
 const ib = (a, n, label, on, d = '') => `<button class="ic ${on ? 'on' : ''}" data-a="${a}" ${d} aria-label="${label}" ${on === undefined ? '' : `aria-pressed="${!!on}"`}>${ico(n, 1)}</button>`;
 
 /* ---------- хранение: IndexedDB, фото лежат как ArrayBuffer (Blob в iOS портится) ---------- */
-let db, S = { fav: [], want: [], cooked: {}, notes: {}, shop: [], fridge: [], forms: [], theme: 'dark' }, MY = [], PH = {}, urls = {};
+let db, S = { fav: [], want: [], cooked: {}, notes: {}, shop: [], fridge: [], forms: [], theme: 'dark', cooker: 'oven', basket: 1, fan: false, spoon: false, avoid: [], cfg: {}, rate: {}, cols: {}, plan: {}, filt: {} }, MY = [], PH = {}, urls = {};
 const rq = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const store = m => db.transaction('kv', m).objectStore('kv');
 async function openDB() {
@@ -54,31 +54,66 @@ let R = null, cookI = 0, E = null, fq = '';
 function home() {
   const cu = Object.entries(CUISINES), cats = CATS.filter(c => all().some(r => r.cat?.includes(c[0])));
   app.innerHTML = `<div class="top"><h1 style="font-size:34px">Вкусы мира</h1>${ib('settings', 'set', 'Настройки')}</div>
-  <input id="q" type="search" placeholder="Блюдо или продукт" aria-label="Поиск" autocomplete="off">
+  <div class="row"><input id="q" type="search" placeholder="Блюдо или продукт" aria-label="Поиск" autocomplete="off"><button class="btn" style="flex:none;width:auto" data-a="filters">Фильтры</button></div>
   <div id="res"></div><div id="hm"><div class="chips">${cats.map(c => `<button class="chip" data-a="go" data-h="/cat/${c[0]}">${c[1]}</button>`).join('')}</div>
   <h2>Кухни</h2>${cu.map(([k, c]) => `<button class="hero" data-a="go" data-h="/c/${k}"><img src="${c.img}" alt=""><span><b>${c.name}</b>${RECIPES.filter(r => r.c === k).length} рецептов</span></button>`).join('')}
   <div class="row gap"><button class="btn pri" data-a="lucky">Удиви меня</button><button class="btn" data-a="go" data-h="/tech">Приёмы</button></div>
   <h2>Утерянное</h2>${RECIPES.filter(r => r.lost).map(r => `<button class="hero" data-a="go" data-h="/r/${r.id}"><img src="${photo(r)}" alt=""><span><b>${r.name}</b>${r.lost.when}</span></button>`).join('')}</div>`;
 }
 function list(title, a) { app.innerHTML = top_(title) + (a.length ? grid(a) : empty('Здесь пока пусто')); }
+function load(id) {
+  if (R?.id === id) return;
+  const r = find(id), c = { ...structuredClone(CFG), fan: S.fan, ...(S.cfg[id] || {}) };
+  if (!c.cooker) c.cooker = S.cooker === 'air' && AIR[id] ? 'air' : 'oven';
+  R = { id, de: false, ...structuredClone(c) };
+}
+const cfgOf = () => Object.fromEntries(Object.keys(CFG).map(k => [k, R[k]]));
+const cfgSave = () => { S.cfg[R.id] = cfgOf(); save(); };
+const view = r => resolve(r, cfgOf(), S.basket);
+const changed = r => R.k !== 1 || R.salt !== 1 || R.spicy !== 1 || R.sweet !== 1 || Object.keys(R.swap).length || R.off.length;
+function qty(i, r) {
+  const g = S.spoon && i.q != null ? toGrams(i.q, i.unit, i.name) : null;
+  return g ? amount(g[0], 'г', i.name, 1) : amount(i.q, i.unit, i.name, 1, isMy(r) && !changed(r));
+}
+const avoids = r => { const h = contains(r.ing.map(i => ({ name: i[2] }))); return S.avoid.filter(a => h.includes(a)); };
 function recipe(id) {
   const r = find(id); if (!r) return list('Рецепт не найден', []);
-  if (R?.id !== id) R = { id, k: 1, form: null, de: false };
-  const k = R.k, o = r.from && RECIPES.find(x => x.id === r.from), chg = i => o && !o.ing.some(x => x[2] === i[2] && x[0] === i[0] && x[1] === i[1]);
-  const n = Math.max(1, Math.round((r.serv || 1) * k)), cooked = S.cooked[id] || 0;
+  load(id); const v = view(r), o = r.from && RECIPES.find(x => x.id === r.from), cooked = S.cooked[id] || 0;
+  const chg = i => i.ch || (o && !o.ing.some(x => x[2] === r.ing[i.i][2] && x[0] === r.ing[i.i][0] && x[1] === r.ing[i.i][1]));
+  const nu = nutrition(v.ing, v.serv), bad = S.avoid.filter(a => contains(v.ing).includes(a)), st = S.rate[id] || 0, canAir = !!AIR[id], oven = hasOven(r);
   app.innerHTML = `<div class="ph">${pic(r)}<div class="bar">${ib('back', 'back', 'Назад')}<u></u>${ib('fav', 'heart', 'Избранное', S.fav.includes(id))}${ib('want', 'flag', 'Хочу приготовить', S.want.includes(id))}${ib('more', 'more', 'Ещё')}</div></div>
-  <h1>${esc(r.name)}</h1><div class="meta">${r.time ? `<span>${hm(r.time)}${r.extra ? ' ' + esc(r.extra) : ''}</span>` : ''}${r.act ? `<span>руками ${hm(r.act)}</span>` : ''}${r.lvl ? `<span>${esc(r.lvl)}</span>` : ''}${cooked ? `<span>приготовлено: ${cooked}</span>` : ''}</div>
+  <h1>${esc(r.name)}</h1><div class="meta">${v.time ? `<span>${hm(v.time)}${r.extra ? ' ' + esc(r.extra) : ''}</span>` : ''}${r.act ? `<span>руками ${hm(r.act)}</span>` : ''}${r.lvl ? `<span>${esc(r.lvl)}</span>` : ''}${cooked ? `<span>приготовлено: ${cooked}</span>` : ''}</div>
   ${r.lost ? `<span class="tag">${TRUST[r.lost.trust]}</span><p class="gap">${esc(r.lost.story)}</p>` : ''}
-  <button class="btn pri" data-a="go" data-h="/cook/${esc(id)}">Готовить</button>
-  <div class="box"><div class="step"><b>Порции</b><button class="ic" data-a="serv" data-d="-1" aria-label="Меньше">−</button><output>${n}</output><button class="ic" data-a="serv" data-d="1" aria-label="Больше">+</button></div>
-  ${r.form ? `<button class="btn gap" data-a="form">${R.form ? 'Форма: ' + formText(R.form) : 'Под мою форму'}</button>${R.form ? `<p class="sm gap" style="margin-bottom:0">Продуктов в ${String(+k.toFixed(2)).replace('.', ',')} раза от рецепта. ${bakeHint(r.form, R.form)}</p>` : ''}` : ''}</div>
+  ${bad.length ? `<p class="warn">В составе есть: ${bad.map(a => AVOID[a].toLowerCase()).join(', ')}</p>` : ''}
+  <div class="row"><button class="btn pri" data-a="go" data-h="/cook/${esc(id)}">Готовить</button><button class="btn" data-a="planadd">В план</button></div>
+  <div class="box"><div class="seg" role="group" aria-label="На чём готовишь"><button data-a="cooker" data-k="oven" class="${v.air ? '' : 'on'}" aria-pressed="${!v.air}">Плита и духовка</button><button data-a="cooker" data-k="air" class="${v.air ? 'on' : ''}" aria-pressed="${v.air}">Аэрогриль</button></div>
+  ${v.air ? `<p class="sm gap">${v.loads > 1 ? `Всё сразу не поместится, готовь за ${v.loads} захода. ` : 'Поместится за один раз. '}Время примерное: модели греют по-разному, поэтому проверь на пару минут раньше.</p><div class="chips wrap" style="margin-top:0">${BASKETS.map((b, i) => `<button class="chip ${S.basket === i ? 'on' : ''}" data-a="basket" data-i="${i}">Корзина ${b}</button>`).join('')}</div>` : oven ? `<div class="chips wrap"><button class="chip ${R.fan ? '' : 'on'}" data-a="fan" data-v="">Верх и низ</button><button class="chip ${R.fan ? 'on' : ''}" data-a="fan" data-v="1">Конвекция</button></div>` : ''}
+  <div class="step gap"><b>Порции</b><button class="ic" data-a="serv" data-d="-1" aria-label="Меньше">−</button><output>${v.serv}</output><button class="ic" data-a="serv" data-d="1" aria-label="Больше">+</button></div>
+  ${r.form && !v.air ? `<button class="btn gap" data-a="form">${R.form ? 'Форма: ' + formText(R.form) : 'Под мою форму'}</button>${R.form ? `<p class="sm gap" style="margin-bottom:0">Продуктов в ${String(+R.k.toFixed(2)).replace('.', ',')} раза от рецепта. ${bakeHint(r.form, R.form)}</p>` : ''}` : ''}
+  <button class="btn gap" data-a="tune">Настроить вкус</button>${changed(r) ? '<button class="btn gap" data-a="treset">Вернуть как в рецепте</button>' : ''}</div>
   <div class="top" style="margin:28px 0 4px"><h2 style="flex:1;margin:0">Продукты</h2><button class="chip ${R.de ? 'on' : ''}" data-a="de" aria-pressed="${R.de}">По-немецки</button></div>
-  ${r.ing.map(i => `<div class="ing"><span class="${chg(i) ? 'chg' : ''}">${esc(i[2])}${R.de && i[3] ? `<small>${esc(i[3])}</small>` : ''}</span><em>${esc(amount(i[0], i[1], i[2], k, isMy(r) && k === 1))}</em></div>`).join('')}
+  ${v.ing.map(i => `<button class="ing ${i.off ? 'done' : ''}" data-a="ing" data-i="${i.i}"><span class="${chg(i) ? 'chg' : ''}">${esc(i.name)}${R.de && i.de ? `<small>${esc(i.de)}</small>` : ''}</span><em>${i.off ? 'без него' : esc(qty(i, r))}</em></button>`).join('')}
   <button class="btn gap" data-a="toshop">Добавить в покупки</button>
-  <h2>Как готовить</h2>${r.steps.map((s, i) => `<div class="st"><b>${i + 1}</b><div>${esc(s.t)}${stepActs(s, r, i)}</div></div>`).join('')}
+  ${nu ? `<h2>В одной порции</h2><div class="nut"><span><b>≈ ${nu[0]}</b>ккал</span><span><b>${nu[1]} г</b>белки</span><span><b>${nu[2]} г</b>жиры</span><span><b>${nu[3]} г</b>углеводы</span></div>` : ''}
+  <h2>Как готовить</h2>${v.steps.map((s, i) => `<div class="st"><b>${i + 1}</b><div>${esc(s.t)}${stepActs(s, r, i)}</div></div>`).join('')}
   ${r.pair?.length ? `<h2>Подходит к блюду</h2>${grid(r.pair.map(find).filter(Boolean))}` : ''}
+  <h2>Моя оценка</h2><div class="stars">${[1, 2, 3, 4, 5].map(n => `<button data-a="rate" data-n="${n}" class="${n <= st ? 'on' : ''}" aria-label="Оценка ${n}" aria-pressed="${n === st}">★</button>`).join('')}</div>
   <h2>Заметка</h2><textarea id="note" aria-label="Заметка" placeholder="Например: меньше соли">${esc(S.notes[id] || '')}</textarea>
   <div class="row gap"><button class="btn" data-a="cooked">Приготовлено!</button><button class="btn" data-a="mine">${isMy(r) ? 'Изменить' : 'Сделать своим'}</button></div>`;
+}
+function tune() {
+  const r = find(R.id), has = x => r.ing.some(i => x.test(i[2])), row = (k, t, a) => `<label>${t}</label><div class="seg">${a.map(([v, n]) => `<button data-a="tset" data-k="${k}" data-v="${v}" class="${R[k] === v ? 'on' : ''}" aria-pressed="${R[k] === v}">${n}</button>`).join('')}</div>`;
+  const sweet = r.cat?.some(c => ['dessert', 'drink', 'sauce'].includes(c)) && has(/^сахар/i);
+  sheet(`<div class="top" style="margin:0"><h3 style="flex:1">Настроить вкус</h3>${ib('close', 'x', 'Закрыть')}</div>
+  ${has(/^сол[ьи]/i) ? row('salt', 'Соль', [[.7, 'Меньше'], [1, 'Обычно'], [1.25, 'Больше']]) : ''}${has(SPICY) ? row('spicy', 'Острота', [[0, 'Без'], [.5, 'Чуть'], [1, 'Обычно'], [2, 'Остро']]) : ''}${sweet ? row('sweet', 'Сахар', [[.7, 'Меньше'], [1, 'Обычно'], [1.25, 'Больше']]) : ''}
+  <label>Заменить или убрать продукт</label>${view(r).ing.map(i => `<button class="ing ${i.off ? 'done' : ''}" data-a="ing" data-i="${i.i}"><span class="${i.ch ? 'chg' : ''}">${esc(i.name)}</span><em>${i.off ? 'без него' : esc(qty(i, r))}</em></button>`).join('')}`);
+}
+function ingSheet(n) {
+  const r = find(R.id), g = r.ing[n], v = view(r).ing[n], subs = subsOf(g[2]), w = g[1] === 'г' || g[1] === 'мл';
+  sheet(`<div class="top" style="margin:0"><h3 style="flex:1">${esc(v.name)}</h3>${ib('close', 'x', 'Закрыть')}</div>${v.de ? `<p class="dim">${esc(v.de)}</p>` : ''}
+  ${v.q && !v.off && (w || g[1] === 'шт') ? `<label for="have">У меня есть, ${w ? g[1] : 'штук'}</label><div class="row"><input id="have" inputmode="decimal" value="${+v.q.toFixed(w ? 0 : 1)}"><button class="btn" style="flex:none;width:auto" data-a="have" data-i="${n}">Пересчитать всё</button></div>` : ''}
+  ${subs.length ? `<label>Чем заменить</label><div class="chips wrap" style="margin-top:0"><button class="chip ${R.swap[g[2]] === undefined ? 'on' : ''}" data-a="swap" data-i="${n}" data-v="">${esc(g[2])}</button>${subs.map((s, i) => `<button class="chip ${R.swap[g[2]] === i ? 'on' : ''}" data-a="swap" data-i="${n}" data-v="${i}">${esc(s[0])}</button>`).join('')}</div>` : ''}
+  <button class="btn gap" data-a="ioff" data-i="${n}">${v.off ? 'Вернуть в рецепт' : 'Готовить без него'}</button>${v.off ? '' : `<button class="btn gap" data-a="ishop" data-i="${n}">Добавить в покупки</button>`}`);
 }
 const stepActs = (s, r, i) => s.m || TECH[s.v] ? `<div class="act">${s.m ? `<button class="chip" data-a="timer" data-m="${+s.m}" data-n="${esc(r.name)}, шаг ${i + 1}">Таймер ${hm(+s.m)}</button>` : ''}${TECH[s.v] ? `<button class="chip" data-a="tech" data-v="${s.v}">Показать, как</button>` : ''}</div>` : '';
 const formText = f => ({ round: `круглая ${f.a} см`, rect: `${f.a} × ${f.b} см`, ring: `с дыркой ${f.a} см`, muffin: `маффины, ${f.n} шт` })[f.shape] + `, высота ${f.h} см`;
@@ -95,32 +130,48 @@ function formSheet() {
 }
 function cook(id) {
   const r = find(id); if (!r) return go('/');
-  if (R?.id !== id) R = { id, k: 1, form: null, de: false };
-  cookI = Math.min(cookI, r.steps.length - 1); const s = r.steps[cookI], last = cookI === r.steps.length - 1;
+  load(id); const sts = view(r).steps; cookI = Math.min(cookI, sts.length - 1); const s = sts[cookI], last = cookI === sts.length - 1;
   app.innerHTML = `<div class="top"><button class="ic" data-a="cookx" aria-label="Закрыть">${ico('x')}</button><b style="flex:1">${esc(r.name)}</b><button class="chip" data-a="cooking">Продукты</button></div>
-  <div class="prog"><i style="width:${(cookI + 1) / r.steps.length * 100}%"></i></div>
-  <div class="big"><span class="dim">Шаг ${cookI + 1} из ${r.steps.length}</span><p>${esc(s.t)}</p>${stepActs(s, r, cookI)}</div>
+  <div class="prog"><i style="width:${(cookI + 1) / sts.length * 100}%"></i></div>
+  <div class="big">${'speechSynthesis' in window ? '<button class="chip" style="align-self:flex-start;margin-bottom:18px" data-a="say">Прочитать вслух</button>' : ''}<span class="dim">Шаг ${cookI + 1} из ${sts.length}</span><p>${esc(s.t)}</p>${stepActs(s, r, cookI)}</div>
   <div class="row"><button class="btn" data-a="cprev" ${cookI ? '' : 'disabled style="opacity:.35"'}>Назад</button><button class="btn pri" data-a="${last ? 'cdone' : 'cnext'}">${last ? 'Готово!' : 'Дальше'}</button></div>`;
 }
-const STAPLE = /^(соль|вода$|сахар|перец чёрный|масло растительное)/i;
+const STAPLE = /^(сол[ьи]|вода$|сахар|перец чёрный|масло растительное)/i;
 function fridge() {
   app.innerHTML = `<div class="top"><h1>Что есть дома?</h1>${S.fridge.length ? '<button class="chip" data-a="fclear">Сбросить</button>' : ''}</div><input id="fq" type="search" placeholder="Найти продукт" aria-label="Найти продукт" value="${esc(fq)}"><div id="fl"></div><div id="fr"></div>`; fridgeUp();
 }
 function fridgeUp() {
   const names = [...new Set(all().flatMap(r => r.ing.map(i => i[2])))].filter(n => n && !STAPLE.test(n)).sort((a, b) => a.localeCompare(b, 'ru'));
   $('#fl').innerHTML = `<div class="chips wrap">${names.filter(n => S.fridge.includes(n) || norm(n).includes(norm(fq))).map(n => `<button class="chip ${S.fridge.includes(n) ? 'on' : ''}" data-a="fr" data-n="${esc(n)}" aria-pressed="${S.fridge.includes(n)}">${esc(n)}</button>`).join('')}</div>`;
-  const a = all().map(r => { const need = [...new Set(r.ing.map(i => i[2]))].filter(n => n && !STAPLE.test(n)), miss = need.filter(n => !S.fridge.includes(n)); return { r, miss, have: need.length - miss.length, p: need.length ? 1 - miss.length / need.length : 0 }; }).filter(x => x.have).sort((a, b) => b.p - a.p);
+  const a = all().filter(r => !avoids(r).length).map(r => { const need = [...new Set(r.ing.map(i => i[2]))].filter(n => n && !STAPLE.test(n)), miss = need.filter(n => !S.fridge.includes(n)); return { r, miss, have: need.length - miss.length, p: need.length ? 1 - miss.length / need.length : 0 }; }).filter(x => x.have).sort((a, b) => a.miss.length - b.miss.length || b.p - a.p);
   $('#fr').innerHTML = a.length ? `<h2>Можно приготовить</h2><div class="grid">${a.map(x => card(x.r, x.miss.length ? 'Не хватает: ' + esc(x.miss.slice(0, 3).join(', ').toLowerCase()) + (x.miss.length > 3 ? ` и ещё ${x.miss.length - 3}` : '') : 'Всё есть!')).join('')}</div>` : '';
 }
 function shop() {
+  const g = {}; S.shop.forEach((i, n) => (g[aisleOf(i.name)] ||= []).push([i, n]));
   app.innerHTML = `<div class="top"><h1>Покупки</h1>${S.shop.some(i => i.done) ? '<button class="chip" data-a="sclean">Убрать купленное</button>' : ''}</div>
-  <form id="sf" class="row"><input id="si" placeholder="Добавить своё" aria-label="Добавить своё"><button class="btn" style="flex:none;width:auto">Добавить</button></form><div class="gap">
-  ${S.shop.length ? S.shop.map((i, n) => `<button class="ing ${i.done ? 'done' : ''}" data-a="sdone" data-i="${n}" aria-pressed="${!!i.done}"><span>${esc(i.name)}${i.de ? `<small>${esc(i.de)}</small>` : ''}</span><em>${esc(amount(i.q, i.unit, i.name, 1))}</em></button>`).join('') : empty('Список пуст')}</div>`;
+  <form id="sf" class="row"><input id="si" placeholder="Добавить своё" aria-label="Добавить своё"><button class="btn" style="flex:none;width:auto">Добавить</button></form>
+  ${S.shop.length ? Object.keys(AISLES).filter(a => g[a]).map(a => `<h3 style="margin:24px 0 2px">${AISLES[a]}</h3>` + g[a].map(([i, n]) => `<button class="ing ${i.done ? 'done' : ''}" data-a="sdone" data-i="${n}" aria-pressed="${!!i.done}"><span>${esc(i.name)}${i.de ? `<small>${esc(i.de)}</small>` : ''}</span><em>${esc(amount(i.q, i.unit, i.name, 1))}</em></button>`).join('')).join('') : empty('Список пуст')}`;
 }
+function addShop(ing) {
+  for (const i of ing) { if (i.off || /^вода$/i.test(i.name)) continue; const e = S.shop.find(x => !x.done && x.name === i.name && x.unit === i.unit); if (e) { if (i.q != null) e.q = (e.q || 0) + i.q; } else S.shop.push({ name: i.name, unit: i.unit, q: i.q, de: i.de || '' }); }
+}
+/* план на неделю */
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const week = () => Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); return { k: dayKey(d), n: i === 0 ? 'Сегодня' : i === 1 ? 'Завтра' : d.toLocaleDateString('ru', { weekday: 'long' }), d: d.toLocaleDateString('ru', { day: 'numeric', month: 'long' }) }; });
+function plan() {
+  const w = week(), any = w.some(d => S.plan[d.k]?.some(find));
+  app.innerHTML = `<div class="top"><h1>План на неделю</h1></div><div class="row"><button class="btn pri" data-a="pgen">Составить за меня</button>${any ? '<button class="btn" data-a="pshop">Всё в покупки</button>' : ''}</div>
+  ${w.map(d => `<div class="box"><div class="step"><b>${d.n[0].toUpperCase() + d.n.slice(1)} <span class="dim sm" style="font-weight:400">${d.d}</span></b><button class="ic" data-a="ppick" data-k="${d.k}" aria-label="Добавить блюдо">+</button></div>${(S.plan[d.k] || []).map((id, i) => { const r = find(id); return r ? `<div class="pl"><button data-a="go" data-h="/r/${esc(id)}"><i>${pic(r)}</i><span>${esc(r.name)}<small class="dim">${r.time ? hm(r.time) : ''}</small></span></button><button class="x" data-a="pdel" data-k="${d.k}" data-i="${i}" aria-label="Убрать">×</button></div>` : ''; }).join('')}</div>`).join('')}`;
+}
+/* фильтры */
+const FLT = [['t60', 'До часа', r => r.time && r.time <= 60], ['t120', 'До двух часов', r => r.time && r.time <= 120], ['easy', 'Легко', r => r.lvl === 'Легко'], ['air', 'Для аэрогриля', r => AIR[r.id]], ['rated', 'Моя оценка 4–5', r => S.rate[r.id] >= 4],
+  ...['meat', 'nut', 'milk', 'gluten', 'egg', 'soy'].map((k, i) => ['no' + k, ['Без мяса', 'Без орехов', 'Без молочного', 'Без глютена', 'Без яиц', 'Без сои'][i], r => !contains(r.ing.map(x => ({ name: x[2] }))).includes(k)])];
+let flt = [];
+function filters() { app.innerHTML = top_('Фильтры', flt.length ? '<button class="chip" data-a="fltx">Сбросить</button>' : '') + `<div class="chips wrap">${FLT.map(f => `<button class="chip ${flt.includes(f[0]) ? 'on' : ''}" data-a="flt" data-k="${f[0]}" aria-pressed="${flt.includes(f[0])}">${f[1]}</button>`).join('')}</div><h2></h2>` + (a => a.length ? grid(a) : empty('Под все условия сразу ничего не подошло'))(all().filter(r => FLT.every(f => !flt.includes(f[0]) || f[2](r)))); }
 function mine() {
   const s = (t, a) => a.length ? `<h2>${t}</h2>${grid(a)}` : '', g = a => a.map(find).filter(Boolean);
-  app.innerHTML = `<div class="top"><h1>Моё</h1>${ib('settings', 'set', 'Настройки')}</div>${E ? '<button class="btn gap" style="margin:0 0 10px" data-a="go" data-h="/edit">Продолжить начатый рецепт</button>' : ''}<button class="btn pri" data-a="new">Написать рецепт</button>
-  ${s('Мои рецепты', MY)}${s('Избранное', g(S.fav))}${s('Хочу приготовить', g(S.want))}${s('Уже готовил(а)', g(Object.keys(S.cooked)))}`;
+  app.innerHTML = `<div class="top"><h1>Моё</h1>${ib('settings', 'set', 'Настройки')}</div>${E ? '<button class="btn gap" style="margin:0 0 10px" data-a="go" data-h="/edit">Продолжить начатый рецепт</button>' : ''}<div class="row"><button class="btn pri" data-a="new">Написать рецепт</button><button class="btn" data-a="paste">Вставить текст</button></div>
+  ${s('Мои рецепты', MY)}${Object.entries(S.cols).map(([n, a]) => s(esc(n), g(a))).join('')}${s('Избранное', g(S.fav))}${s('Хочу приготовить', g(S.want))}${s('Уже готовил(а)', g(Object.keys(S.cooked)))}`;
 }
 function tech() { app.innerHTML = top_('Приёмы') + Object.entries(TECH).map(([k, t]) => `<button class="ing" data-a="tech" data-v="${k}"><span><b>${t.name}</b><small>${RECIPES.filter(r => r.steps.some(s => s.v === k)).map(r => r.name).join(', ')}</small></span><em>${t.e - t.s} сек</em></button>`).join(''); }
 const UNITS = ['г', 'мл', 'шт', 'ч. л.', 'ст. л.', 'зуб.', ''];
@@ -177,23 +228,49 @@ let R_;
 /* ---------- действия ---------- */
 const A = {
   go: d => go(d.h), back: () => history.length > 1 ? history.back() : go('/'), close: closeSheet,
-  lucky: () => { const a = RECIPES.filter(r => !r.lost); go('/r/' + a[Math.random() * a.length | 0].id); },
+  lucky: () => { const a = RECIPES.filter(r => !r.lost && !avoids(r).length); if (!a.length) return toast('Нет подходящих блюд'); go('/r/' + a[Math.random() * a.length | 0].id); },
   fav: () => { toast(tog(S.fav, R.id) ? 'В избранном' : 'Убрано из избранного'); save(); keep(); },
   want: () => { toast(tog(S.want, R.id) ? 'Добавлено в «Хочу приготовить»' : 'Убрано из «Хочу приготовить»'); save(); keep(); },
-  serv: d => { const r = find(R.id), n = Math.max(1, Math.min(50, Math.round(r.serv * R.k) + +d.d)); R.k = n / r.serv; R.form = null; keep(); },
+  serv: d => { const r = find(R.id), n = Math.max(1, Math.min(50, Math.round(r.serv * R.k) + +d.d)); R.k = n / r.serv; R.form = null; cfgSave(); keep(); },
+  cooker: d => { if (d.k === 'air' && !AIR[R.id]) return toast(isMy(find(R.id)) ? 'Для своих рецептов время аэрогриля пока не рассчитать' : 'Это блюдо в аэрогриле не приготовить'); R.cooker = d.k; if (d.k === 'air' && R.form) { R.form = null; R.k = 1; } cfgSave(); keep(); },
+  basket: d => { S.basket = +d.i; save(); keep(); }, fan: d => { R.fan = !!d.v; cfgSave(); keep(); },
+  tune, tset: d => { R[d.k] = +d.v; cfgSave(); keep(undefined, 1); tune(); }, treset: () => { Object.assign(R, { k: 1, form: null, salt: 1, spicy: 1, sweet: 1, swap: {}, off: [] }); cfgSave(); keep(); toast('Как в рецепте'); },
+  ing: d => ingSheet(+d.i),
+  have: d => { const h = num($('#have').value), v = view(find(R.id)).ing[d.i]; if (!h || !v.q) return toast('Впиши количество'); R.k = Math.min(50, Math.max(.05, R.k * h / v.q)); R.form = null; cfgSave(); closeSheet(); keep(); toast('Рецепт пересчитан'); },
+  swap: d => { const n = find(R.id).ing[d.i][2]; d.v === '' ? delete R.swap[n] : R.swap[n] = +d.v; cfgSave(); keep(undefined, 1); ingSheet(+d.i); },
+  ioff: d => { const n = find(R.id).ing[d.i][2], v = view(find(R.id)).ing[d.i]; if (v.off) { R.off = R.off.filter(x => x !== n); if (SPICY.test(n) && !R.spicy) R.spicy = 1; } else R.off.push(n); cfgSave(); closeSheet(); keep(); },
+  ishop: d => { addShop([view(find(R.id)).ing[d.i]]); save(); closeSheet(); toast('Добавлено в покупки'); },
+  rate: d => { S.rate[R.id] === +d.n ? delete S.rate[R.id] : S.rate[R.id] = +d.n; save(); keep(); },
+  filters: () => go('/filters'), flt: d => { tog(flt, d.k); keep(); }, fltx: () => { flt = []; keep(); },
+  planadd: () => sheet(`<h3>Когда готовим?</h3>${week().map(d => `<button class="ing" data-a="pday" data-k="${d.k}"><span>${d.n[0].toUpperCase() + d.n.slice(1)}</span><em class="dim">${d.d}</em></button>`).join('')}`),
+  pday: d => { (S.plan[d.k] ||= []).push(R.id); save(); closeSheet(); toast('Добавлено в план'); },
+  pdel: d => { S.plan[d.k].splice(d.i, 1); save(); keep(); },
+  ppick: d => sheet(`<h3>Что готовим?</h3><div class="gap"></div>${all().map(r => `<div class="pl"><button data-a="padd" data-k="${d.k}" data-id="${esc(r.id)}"><i>${pic(r)}</i><span>${esc(r.name)}<small class="dim">${r.time ? hm(r.time) : ''}</small></span></button></div>`).join('')}`),
+  padd: d => { (S.plan[d.k] ||= []).push(d.id); save(); closeSheet(); keep(); },
+  pgen: () => { const main = all().filter(r => r.cat?.some(c => ['main', 'soup', 'bake', 'snack'].includes(c)) && !avoids(r).length), used = week().flatMap(d => S.plan[d.k] || []); if (!main.length) return toast('Нет подходящих блюд'); let pool = [];
+    for (const d of week()) { if (S.plan[d.k]?.length) continue; if (!pool.length) { pool = main.filter(r => !used.includes(r.id)); if (!pool.length) pool = [...main]; pool.sort(() => Math.random() - .5); } const r = pool.pop(); used.push(r.id); S.plan[d.k] = [r.id]; } save(); keep(); toast('Свободные дни заполнены'); },
+  pshop: () => { for (const d of week()) for (const id of S.plan[d.k] || []) { const r = find(id); if (r) addShop(resolve(r, (c => ({ ...c, cooker: c.cooker || S.cooker }))({ ...CFG, ...(S.cfg[id] || {}) }), S.basket).ing); } save(); toast('Продукты на неделю в покупках'); },
+  col: () => sheet(`<h3>Мои подборки</h3>${Object.keys(S.cols).map((n, i) => `<button class="ing" data-a="cadd" data-i="${i}"><span>${esc(n)}</span><em>${S.cols[n].includes(R.id) ? '✓' : '+'}</em></button>`).join('')}<label for="cn">Новая подборка</label><div class="row"><input id="cn" maxlength="40" placeholder="Например: на праздник"><button class="btn" style="flex:none;width:auto" data-a="cnew">Создать</button></div>`),
+  cadd: d => { const n = Object.keys(S.cols)[d.i]; tog(S.cols[n], R.id); if (!S.cols[n].length) delete S.cols[n]; save(); A.col(); },
+  cnew: () => { const n = $('#cn').value.trim(); if (!n || n === '__proto__') return toast('Напиши название'); (S.cols[n] ||= []).includes(R.id) || S.cols[n].push(R.id); save(); closeSheet(); toast('Добавлено в подборку'); },
+  share: async () => { const r = find(R.id), v = view(r), t = r.name + ' (' + v.serv + ' порц.)\n\nПродукты\n' + v.ing.filter(i => !i.off).map(i => '• ' + i.name + ': ' + (qty(i, r) || 'по вкусу')).join('\n') + '\n\nПриготовление\n' + v.steps.map((s, i) => i + 1 + '. ' + s.t).join('\n'), u = isMy(r) ? '' : location.href.split('#')[0].split('?')[0] + '#/r/' + r.id;
+    try { if (navigator.share) await navigator.share({ title: r.name, text: t, ...(u ? { url: u } : {}) }); else { await navigator.clipboard.writeText(t + (u ? '\n\n' + u : '')); toast('Рецепт скопирован'); } closeSheet(); } catch (e) { if (e.name !== 'AbortError') toast('Не получилось поделиться'); } },
+  say: () => { const s = view(find(R.id)).steps[cookI]; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s.t); u.lang = 'ru-RU'; speechSynthesis.speak(u); },
+  paste: () => sheet(`<div class="top" style="margin:0"><h3 style="flex:1">Вставить рецепт текстом</h3>${ib('close', 'x', 'Закрыть')}</div><p class="dim sm gap">Скопируй рецепт с любого сайта или из сообщения. Продукты и шаги разложатся сами.</p><textarea id="pt" style="min-height:220px" aria-label="Текст рецепта"></textarea><button class="btn pri gap" data-a="pgo">Разобрать</button>`),
+  pgo: () => { const p = parseRecipe($('#pt').value); if (!p.ing.length && !p.steps.length) return toast('Здесь не видно рецепта'); closeSheet(); startEdit({ id: 'my-' + Date.now(), name: p.name, cat: ['main'], serv: p.serv || 2, time: null, ing: p.ing.length ? p.ing : [[null, 'г', '', '']], steps: p.steps.length ? p.steps : [{ t: '' }] }, false); E.base = ''; },
   de: () => { R.de = !R.de; keep(); },
   form: () => { F = null; formSheet(); }, fshape: d => { F.shape = d.k; if (d.k === 'rect') F.b ||= F.a; if (d.k === 'ring') F.b = Math.min(F.b || 8, F.a / 2); if (d.k === 'muffin') { F.n ||= 12; if (F.a > 12) F.a = 7; } formSheet(); },
   fuse: d => { F = { ...S.forms[d.i] }; formSheet(); },
-  fok: () => { if (!formOk(F)) return toast('Проверь размеры формы'); const r = find(R.id), keys = { round: 'ah', rect: 'abh', ring: 'abh', muffin: 'anh' }[F.shape], f = { shape: F.shape }; for (const k of keys) f[k] = F[k]; R.form = f; R.k = formFactor(r.form, f); if (!S.forms.some(x => formText(x) === formText(f))) { S.forms.unshift(f); S.forms.length = Math.min(8, S.forms.length); save(); } closeSheet(); keep(); },
-  freset: () => { R.form = null; R.k = 1; closeSheet(); keep(); },
-  toshop: () => { const r = find(R.id); for (const i of r.ing) { if (/^вода$/i.test(i[2])) continue; const q = i[0] == null ? null : i[0] * R.k, e = S.shop.find(x => !x.done && x.name === i[2] && x.unit === i[1]); if (e) e.q = q == null ? e.q : (e.q || 0) + q; else S.shop.push({ name: i[2], unit: i[1], q, de: i[3] || '' }); } save(); toast('Добавлено в покупки'); },
+  fok: () => { if (!formOk(F)) return toast('Проверь размеры формы'); const r = find(R.id), keys = { round: 'ah', rect: 'abh', ring: 'abh', muffin: 'anh' }[F.shape], f = { shape: F.shape }; for (const k of keys) f[k] = F[k]; R.form = f; R.k = formFactor(r.form, f); cfgSave(); if (!S.forms.some(x => formText(x) === formText(f))) { S.forms.unshift(f); S.forms.length = Math.min(8, S.forms.length); save(); } closeSheet(); keep(); },
+  freset: () => { R.form = null; R.k = 1; cfgSave(); closeSheet(); keep(); },
+  toshop: () => { addShop(view(find(R.id)).ing); save(); toast('Добавлено в покупки'); },
   timer: d => { sound(); T.push({ id: Date.now(), n: d.n, end: Date.now() + d.m * 60000 }); tick(); }, tx: d => { T = T.filter(t => t.id != d.id); $('#timers').innerHTML = ''; tick(); },
   tech: d => { const t = TECH[d.v]; sheet(`<div class="top"><h3 style="flex:1">${t.name}</h3>${ib('close', 'x', 'Закрыть')}</div>${navigator.onLine ? `<iframe class="vid" title="${t.name}" src="https://www.youtube-nocookie.com/embed/${t.yt}?start=${t.s}&end=${t.e}&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` : empty('Для видео нужен интернет')}`); },
   cooked: () => { S.cooked[R.id] = (S.cooked[R.id] || 0) + 1; S.want = S.want.filter(x => x !== R.id); save(); toast('Отлично! Записано'); keep(); },
-  more: () => { const r = find(R.id); sheet(`<h3>${esc(r.name)}</h3><button class="btn gap" data-a="phnew">Заменить фото</button>${PH[r.id] && !isMy(r) ? '<button class="btn gap" data-a="phdel">Вернуть обычное фото</button>' : ''}<button class="btn gap" data-a="mine">${isMy(r) ? 'Изменить рецепт' : 'Сделать своим'}</button><button class="btn gap" data-a="close">Закрыть</button>`); },
+  more: () => { const r = find(R.id); sheet(`<h3>${esc(r.name)}</h3><button class="btn gap" data-a="share">Поделиться</button><button class="btn gap" data-a="col">В подборку</button><button class="btn gap" data-a="phnew">Заменить фото</button>${PH[r.id] && !isMy(r) ? '<button class="btn gap" data-a="phdel">Вернуть обычное фото</button>' : ''}<button class="btn gap" data-a="mine">${isMy(r) ? 'Изменить рецепт' : 'Сделать своим'}</button><button class="btn gap" data-a="close">Закрыть</button>`); },
   phnew: () => pick('image/*', async f => { try { const p = await shrink(f); PH[R.id] = p; dropUrl(R.id); await savePh(); closeSheet(); keep(); } catch { toast('Не получилось открыть фото'); } }),
   phdel: () => { delete PH[R.id]; dropUrl(R.id); savePh(); closeSheet(); keep(); },
-  mine: () => { closeSheet(); const r = find(R.id); if (isMy(r)) return startEdit(r, true); const c = structuredClone(r); c.id = 'my-' + Date.now(); c.from = r.id; delete c.lost; c.name = r.name + ', мой вариант'; startEdit(c, false); },
+  mine: () => { closeSheet(); const r = find(R.id); if (isMy(r)) return startEdit(r, true); const c = structuredClone(r), v = view(r); c.ing = v.ing.filter(i => !i.off).map(i => [i.q == null ? null : +i.q.toFixed(2), i.unit, i.name, i.de]); c.steps = v.steps.map(({ ch, ...s }) => ({ ...s })); c.serv = v.serv; c.time = v.time; if (R.k !== 1) delete c.form; c.id = 'my-' + Date.now(); c.from = r.id; delete c.lost; c.name = r.name + ', мой вариант'; startEdit(c, false); },
   new: () => startEdit({ id: 'my-' + Date.now(), name: '', cat: ['main'], serv: 2, time: null, ing: [[null, 'г', '', '']], steps: [{ t: '' }] }, false),
   eback: () => { if (JSON.stringify(E.r) === E.base && !E.ph) return A.back(); sheet('<h3>Выйти без сохранения?</h3><button class="btn pri gap" data-a="close">Остаться</button><button class="btn bad gap" data-a="eout">Выйти</button>'); }, eout: () => { closeSheet(); E = null; A.back(); },
   eai: () => { E.r.ing.push([null, 'г', '', '']); keep(); }, eri: d => { E.r.ing.splice(d.i, 1); keep(); }, eas: () => { E.r.steps.push({ t: '' }); keep(); }, ers: d => { E.r.steps.splice(d.i, 1); keep(); },
@@ -206,13 +283,19 @@ const A = {
     if (!await saveMy()) return; navigator.storage?.persist?.(); E = null; R = null; toast('Сохранено'); location.replace('#/r/' + r.id);
   },
   edel: () => sheet('<h3>Удалить рецепт?</h3><p class="gap">Вернуть его будет нельзя.</p><button class="btn bad" data-a="edelok">Удалить</button><button class="btn gap" data-a="close">Отмена</button>'),
-  edelok: () => { const id = E.r.id; MY = MY.filter(r => r.id !== id); delete PH[id]; dropUrl(id); S.fav = S.fav.filter(x => x !== id); S.want = S.want.filter(x => x !== id); delete S.cooked[id]; delete S.notes[id]; saveMy(); savePh(); save(); E = null; closeSheet(); location.replace('#/my'); },
-  cnext: () => { cookI++; keep(0); }, cprev: () => { if (cookI) cookI--; keep(0); }, cookx: () => A.back(), cdone: () => { const id = R.id; cookI = 0; S.cooked[id] = (S.cooked[id] || 0) + 1; S.want = S.want.filter(x => x !== id); save(); toast('Приятного аппетита!'); location.replace('#/r/' + id); },
-  cooking: () => { const r = find(R.id); sheet(`<div class="top"><h3 style="flex:1">Продукты</h3>${ib('close', 'x', 'Закрыть')}</div>${r.ing.map(i => `<div class="ing"><span>${esc(i[2])}</span><em>${esc(amount(i[0], i[1], i[2], R.k, isMy(r) && R.k === 1))}</em></div>`).join('')}`); },
+  edelok: () => { const id = E.r.id; MY = MY.filter(r => r.id !== id); delete PH[id]; dropUrl(id); S.fav = S.fav.filter(x => x !== id); S.want = S.want.filter(x => x !== id); delete S.cooked[id]; delete S.notes[id]; delete S.cfg[id]; delete S.rate[id]; saveMy(); savePh(); save(); E = null; closeSheet(); location.replace('#/my'); },
+  cnext: () => { window.speechSynthesis?.cancel(); cookI++; keep(0); }, cprev: () => { if (cookI) cookI--; keep(0); }, cookx: () => A.back(), cdone: () => { const id = R.id; cookI = 0; S.cooked[id] = (S.cooked[id] || 0) + 1; S.want = S.want.filter(x => x !== id); save(); toast('Приятного аппетита!'); location.replace('#/r/' + id); },
+  cooking: () => { const r = find(R.id); sheet(`<div class="top"><h3 style="flex:1">Продукты</h3>${ib('close', 'x', 'Закрыть')}</div>${view(r).ing.filter(i => !i.off).map(i => `<div class="ing"><span>${esc(i.name)}</span><em>${esc(qty(i, r))}</em></div>`).join('')}`); },
   fr: d => { tog(S.fridge, d.n); save(); fridgeUp(); }, fclear: () => { S.fridge = []; save(); keep(); },
   sdone: d => { S.shop[d.i].done = !S.shop[d.i].done; save(); keep(); }, sclean: () => { S.shop = S.shop.filter(i => !i.done); save(); keep(); },
-  settings: () => sheet(`<div class="top"><h3 style="flex:1">Настройки</h3>${ib('close', 'x', 'Закрыть')}</div><button class="btn" data-a="theme">${S.theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}</button><button class="btn gap" data-a="backup">Сохранить копию</button><button class="btn gap" data-a="restore">Восстановить из копии</button><p class="dim sm gap" style="margin-bottom:0">В копии твои рецепты, фото, заметки и списки.</p>`),
-  theme: () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); theme(); A.settings(); }, backup, restore: () => pick('.json,application/json', restore),
+  settings: () => { const seg = (a, v, o) => `<div class="seg">${o.map(([k, n]) => `<button data-a="${a}" data-v="${k}" class="${String(v) === String(k) ? 'on' : ''}" aria-pressed="${String(v) === String(k)}">${n}</button>`).join('')}</div>`;
+    sheet(`<div class="top" style="margin:0"><h3 style="flex:1">Настройки</h3>${ib('close', 'x', 'Закрыть')}</div>
+    <label>На чём обычно готовишь</label>${seg('gcook', S.cooker, [['oven', 'Плита и духовка'], ['air', 'Аэрогриль']])}<label>Корзина аэрогриля</label>${seg('gbask', S.basket, BASKETS.map((b, i) => [i, b]))}<label>Духовка</label>${seg('gfan', S.fan ? 1 : 0, [[0, 'Верх и низ'], [1, 'Конвекция']])}<label>Ложки</label>${seg('gspoon', S.spoon ? 1 : 0, [[0, 'Ложками'], [1, 'В граммах']])}
+    <label>Не ем</label><div class="chips wrap" style="margin-top:0">${Object.entries(AVOID).map(([k, n]) => `<button class="chip ${S.avoid.includes(k) ? 'on' : ''}" data-a="gav" data-k="${k}" aria-pressed="${S.avoid.includes(k)}">${n}</button>`).join('')}</div><p class="dim sm gap">Приложение смотрит только на названия продуктов. При аллергии читай состав на упаковке.</p>
+    <label>Тема</label>${seg('gtheme', S.theme, [['dark', 'Тёмная'], ['light', 'Светлая']])}<button class="btn" style="margin-top:22px" data-a="backup">Сохранить копию</button><button class="btn gap" data-a="restore">Восстановить из копии</button><p class="dim sm gap" style="margin-bottom:0">В копии твои рецепты, фото, заметки, план и списки.</p>`); },
+  gcook: d => { S.cooker = d.v; for (const c of Object.values(S.cfg)) c.cooker = null; A.gdone(); }, gbask: d => { S.basket = +d.v; A.gdone(); }, gfan: d => { S.fan = d.v === '1'; for (const c of Object.values(S.cfg)) c.fan = S.fan; A.gdone(); }, gspoon: d => { S.spoon = d.v === '1'; A.gdone(); }, gav: d => { tog(S.avoid, d.k); A.gdone(); }, gtheme: d => { S.theme = d.v; theme(); A.gdone(); },
+  gdone: () => { save(); R = null; const y = $('.sh')?.scrollTop || 0; keep(undefined, 1); A.settings(); $('.sh').scrollTop = y; },
+  backup, restore: () => pick('.json,application/json', restore),
   rok: async () => { Object.assign(S, R_.st); MY = R_.my; Object.keys(urls).forEach(dropUrl); PH = R_.ph; await save(); await saveMy(); await savePh(); R = null; closeSheet(); theme(); route(); toast('Копия восстановлена'); }
 };
 function theme() { document.documentElement.dataset.theme = S.theme === 'light' ? 'light' : 'dark'; $('meta[name=theme-color]').content = S.theme === 'light' ? '#fbf5ec' : '#1b1512'; }
@@ -231,12 +314,12 @@ document.addEventListener('input', e => {
 });
 
 /* ---------- маршруты ---------- */
-const NAV = [['/', 'home', 'Главная'], ['/fridge', 'fridge', 'Холодильник'], ['/shop', 'cart', 'Покупки'], ['/my', 'me', 'Моё']];
+const NAV = [['/', 'home', 'Главная'], ['/fridge', 'fridge', 'Что дома'], ['/plan', 'cal', 'План'], ['/shop', 'cart', 'Покупки'], ['/my', 'me', 'Моё']];
 function route() {
   const [, p = '', id = ''] = location.hash.slice(1).split('/');
-  document.body.classList.toggle('cook', p === 'cook'); wake(p === 'cook');
+  document.body.classList.toggle('cook', p === 'cook'); wake(p === 'cook'); if (p !== 'cook') window.speechSynthesis?.cancel();
   document.body.classList.toggle('editing', p === 'edit');
-  ({ c: () => list((CUISINES[id]?.name || '') + ' кухня', RECIPES.filter(r => r.c === id)), cat: () => list(CATS.find(c => c[0] === id)?.[1] || '', all().filter(r => r.cat?.includes(id))), r: () => recipe(id), cook: () => cook(id), fridge, shop, my: mine, tech, edit }[p] || home)();
+  ({ c: () => list((CUISINES[id]?.name || '') + ' кухня', RECIPES.filter(r => r.c === id)), cat: () => list(CATS.find(c => c[0] === id)?.[1] || '', all().filter(r => r.cat?.includes(id))), r: () => recipe(id), cook: () => cook(id), fridge, shop, plan, filters, my: mine, tech, edit }[p] || home)();
   $('#nav').innerHTML = NAV.map(n => `<button class="${n[0] === '/' + p ? 'on' : ''}" data-a="go" data-h="${n[0]}">${ico(n[1])}${n[2]}</button>`).join('');
 }
 const keep = y => { y ??= scrollY; route(); scrollTo(0, y); };
