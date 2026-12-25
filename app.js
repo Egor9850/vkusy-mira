@@ -42,7 +42,7 @@ let tt; function toast(t) { const e = $('#toast'); e.textContent = t; e.classLis
 function sheet(h) { $('#sheet').innerHTML = `<div class="sh" role="dialog" aria-modal="true">${h}</div>`; $('#sheet').hidden = false; }
 function closeSheet() { $('#sheet').hidden = true; $('#sheet').innerHTML = ''; }
 const go = h => { location.hash = h; };
-const card = (r, sub) => `<button class="card" data-a="go" data-h="/r/${esc(r.id)}"><i>${pic(r)}</i><b>${esc(r.name)}</b><span class="dim sm">${sub || (r.time ? hm(r.time) : 'Мой рецепт')}</span></button>`;
+const card = (r, sub) => `<button class="card" data-a="go" data-h="/r/${esc(r.id)}"><i>${pic(r)}</i><b>${esc(r.name)}</b><span class="dim sm">${sub || (r.lost ? esc(r.lost.when) : r.time ? hm(r.time) : 'Мой рецепт')}</span></button>`;
 const grid = a => `<div class="grid">${a.map(r => card(r)).join('')}</div>`;
 const top_ = (t, x = '') => `<div class="top">${ib('back', 'back', 'Назад')}<h1>${esc(t)}</h1>${x}</div>`;
 const empty = t => `<div class="empty">${t}</div>`;
@@ -58,8 +58,7 @@ function home() {
   <div id="res"></div><div id="hm"><div class="chips">${cats.map(c => `<button class="chip" data-a="go" data-h="/cat/${c[0]}">${c[1]}</button>`).join('')}</div>
   <button class="hero" data-a="go" data-h="/cat/quick"><img src="img/qrice.jpg" alt=""><span><b>Быстрое из того, что дома</b>${RECIPES.filter(r => r.cat.includes('quick')).length} блюд до 30 минут</span></button>
   <h2>Кухни</h2><div class="cu">${cu.map(([k, c]) => `<button class="hero" data-a="go" data-h="/c/${k}"><img src="${c.img}" alt=""><span><b>${c.name}</b>${RECIPES.filter(r => r.c === k).length} рецептов</span></button>`).join('')}</div>
-  <div class="row gap"><button class="btn pri" data-a="lucky">Удиви меня</button><button class="btn" data-a="go" data-h="/tech">Приёмы</button></div>
-  <h2>Утерянное</h2>${RECIPES.filter(r => r.lost).map(r => `<button class="hero" data-a="go" data-h="/r/${r.id}"><img src="${photo(r)}" alt=""><span><b>${r.name}</b>${r.lost.when}</span></button>`).join('')}</div>`;
+  <div class="row gap"><button class="btn pri" data-a="lucky">Удиви меня</button><button class="btn" data-a="go" data-h="/tech">Приёмы</button></div></div>`;
 }
 function list(title, a) { app.innerHTML = top_(title) + (a.length ? grid(a) : empty('Здесь пока пусто')); }
 function load(id) {

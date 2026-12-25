@@ -8,6 +8,7 @@ for (const r of RECIPES) {
   no(fs.existsSync(root + '/' + r.img), r.id + ': нет фото'); no(sw.includes(r.img.slice(4, -4)), r.id + ': фото не в sw.js');
   no(r.c === null || CUISINES[r.c], r.id + ': кухня'); r.cat.forEach(c => no(CATS.some(x => x[0] === c), r.id + ': раздел ' + c));
   for (const i of r.ing) { no(i[3], r.id + ': нет немецкого: ' + i[2]); no(foodOf(i[2]), r.id + ': нет в FOOD: ' + i[2]); no(grams(i[0], i[1], i[2]) != null, r.id + ': нет веса: ' + i[2]); no(aisleOf(same(i[2])) !== 'other', 'нет отдела: ' + same(i[2])); no(['г','мл','шт','ч. л.','ст. л.','зуб.'].includes(i[1]), r.id + ': единица ' + i[1]); for (const s of subsOf(i[2])) no(foodOf(s[0]), 'замена: ' + s[0]); }
+  no(!!r.lost === r.cat.includes('lost'), r.id + ': lost и раздел не совпадают');
   no(new Set(r.ing.map(i => i[2])).size === r.ing.length, r.id + ': продукт дважды');
   (r.pair || []).forEach(p => no(RECIPES.some(x => x.id === p), r.id + ': пара ' + p)); r.steps.forEach(s => no(!s.v || TECH[s.v], r.id + ': приём'));
   const sum = r.steps.reduce((a, s) => a + (s.m || 0), 0); no(sum <= r.time * 1.25, r.id + ': таймеры ' + sum + ' > ' + r.time); no(r.act <= r.time, r.id + ': act');
