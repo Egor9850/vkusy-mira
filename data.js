@@ -11,7 +11,9 @@ const CUISINES = {
   jp: { name: 'Японская', region: 'Азия', img: 'img/ramen.jpg' },
   mx: { name: 'Мексиканская', region: 'Америка', img: 'img/tacos.jpg' },
   cn: { name: 'Китайская', region: 'Азия', img: 'img/baozi.jpg' },
-  kr: { name: 'Корейская', region: 'Азия', img: 'img/bibimbap.jpg' }
+  kr: { name: 'Корейская', region: 'Азия', img: 'img/bibimbap.jpg' },
+  th: { name: 'Тайская', region: 'Азия', img: 'img/tomyum.jpg' },
+  in: { name: 'Индийская', region: 'Азия', img: 'img/butterchicken.jpg' }
 };
 const CATS = [
   ['lost', 'Утерянное'], ['quick', 'Быстрое'], ['soup', 'Супы'], ['main', 'Основное'], ['snack', 'Закуски'], ['bake', 'Выпечка'],
