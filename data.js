@@ -20,8 +20,8 @@ const CUISINES = {
   us: { name: 'Американская', region: 'Америка', img: 'img/burger.jpg' }
 };
 const CATS = [
-  ['lost', 'Утерянное'], ['quick', 'Быстрое'], ['soup', 'Супы'], ['main', 'Основное'], ['snack', 'Закуски'], ['bake', 'Выпечка'],
-  ['dessert', 'Десерты'], ['drink', 'Напитки'], ['sauce', 'Соусы'], ['breakfast', 'Завтраки']
+  ['lost', 'Утерянное'], ['sauce', 'Соусы'], ['quick', 'Быстрое'], ['soup', 'Супы'], ['main', 'Основное'], ['snack', 'Закуски'], ['bake', 'Выпечка'],
+  ['dessert', 'Десерты'], ['drink', 'Напитки'], ['breakfast', 'Завтраки']
 ];
 const TECH = {
   knead: { name: 'Замесить тесто руками', yt: 'CBMK_ZAItno', s: 8, e: 134 },
