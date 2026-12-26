@@ -95,7 +95,7 @@ const RECIPES = [
 {
   id: 'khinkali', name: 'Хинкали', c: 'ge', cat: ['main'], img: 'img/khin.jpg', serv: 4, time: 100, act: 65, lvl: 'Сложно', pair: ['tkemali'],
   ing: [
-    [500, 'г', 'Мука пшеничная', 'Weizenmehl Type 550'], [200, 'мл', 'Вода', 'Wasser'], [3, 'ч. л.', 'Соль', 'Salz'],
+    [500, 'г', 'Мука пшеничная', 'Weizenmehl Type 550'], [230, 'мл', 'Вода', 'Wasser'], [3, 'ч. л.', 'Соль', 'Salz'],
     [250, 'г', 'Говяжий фарш', 'Rinderhackfleisch'], [250, 'г', 'Свиной фарш', 'Schweinehackfleisch'], [150, 'г', 'Лук репчатый', 'Zwiebeln'],
     [20, 'г', 'Кинза', 'Koriander (frisch)'], [220, 'мл', 'Бульон холодный', 'Brühe'], [0.5, 'ч. л.', 'Зира', 'Kreuzkümmel'],
     [0.5, 'ч. л.', 'Перец острый молотый', 'Chilipulver'], [0.5, 'ч. л.', 'Перец чёрный', 'Schwarzer Pfeffer']
