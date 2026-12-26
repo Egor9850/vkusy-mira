@@ -17,7 +17,27 @@ const CUISINES = {
   gr: { name: 'Греческая', region: 'Европа', img: 'img/greeksalad.jpg' },
   de: { name: 'Немецкая', region: 'Европа', img: 'img/brezel.jpg' },
   fr: { name: 'Французская', region: 'Европа', img: 'img/cremebrulee.jpg' },
-  us: { name: 'Американская', region: 'Америка', img: 'img/burger.jpg' }
+  us: { name: 'Американская', region: 'Америка', img: 'img/burger.jpg' },
+  am: { name: 'Армянская', region: 'Кавказ', img: 'img/khorovats.jpg' },
+  az: { name: 'Азербайджанская', region: 'Кавказ', img: 'img/bakupakhlava.jpg' },
+  uz: { name: 'Узбекская', region: 'Средняя Азия', img: 'img/uzshurpa.jpg' },
+  by: { name: 'Белорусская', region: 'Европа', img: 'img/draniki.jpg' },
+  md: { name: 'Молдавская', region: 'Европа', img: 'img/mamaliga.jpg' },
+  pl: { name: 'Польская', region: 'Европа', img: 'img/pierogi.jpg' },
+  cz: { name: 'Чешская', region: 'Европа', img: 'img/svickova.jpg' },
+  hu: { name: 'Венгерская', region: 'Европа', img: 'img/gulyas.jpg' },
+  es: { name: 'Испанская', region: 'Европа', img: 'img/paella.jpg' },
+  pt: { name: 'Португальская', region: 'Европа', img: 'img/pasteisnata.jpg' },
+  gb: { name: 'Британская', region: 'Европа', img: 'img/fishchips.jpg' },
+  se: { name: 'Шведская', region: 'Европа', img: 'img/kottbullar.jpg' },
+  il: { name: 'Еврейская', region: 'Ближний Восток', img: 'img/challah.jpg' },
+  ir: { name: 'Иранская', region: 'Ближний Восток', img: 'img/koobideh.jpg' },
+  ma: { name: 'Марокканская', region: 'Африка', img: 'img/tagine.jpg' },
+  et: { name: 'Эфиопская', region: 'Африка', img: 'img/injera.jpg' },
+  vn: { name: 'Вьетнамская', region: 'Азия', img: 'img/pho.jpg' },
+  id: { name: 'Индонезийская', region: 'Азия', img: 'img/nasigoreng.jpg' },
+  br: { name: 'Бразильская', region: 'Америка', img: 'img/feijoada.jpg' },
+  pe: { name: 'Перуанская', region: 'Америка', img: 'img/lomosaltado.jpg' }
 };
 const CATS = [
   ['lost', 'Утерянное'], ['sauce', 'Соусы'], ['quick', 'Быстрое'], ['soup', 'Супы'], ['main', 'Основное'], ['snack', 'Закуски'], ['bake', 'Выпечка'],
