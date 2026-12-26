@@ -1,5 +1,5 @@
 // V меняй при каждом выпуске. Фото лежат отдельно и повторно не скачиваются: новому фото давай новое имя
-const V = 'vkusy-28', IMG = 'vkusy-img';
+const V = 'vkusy-29', IMG = 'vkusy-img';
 const FILES = ['./', 'index.html', 'style.css', 'data.js', 'calc.js', 'kitchen.js', 'app.js', 'manifest.json', 'icons/180.png', 'icons/192.png', 'icons/512.png',
   ...['ge', 'ru', 'ua', 'kz', 'ar', 'it', 'tr', 'jp', 'mx', 'cn', 'kr', 'th', 'in', 'gr', 'de', 'fr', 'us', 'quick', 'lost', 'names'].map(f => 'recipes/' + f + '.js')];
 const PICS = ('adj imer khin khar badr chakh lobio pela tkem tarkh szech ' +

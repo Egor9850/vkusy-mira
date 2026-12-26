@@ -204,6 +204,7 @@ function tick() {
 }
 setInterval(tick, 500);
 let wl; async function wake(on) { try { if (on && !wl && navigator.wakeLock) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => wl = null); } else if (!on && wl) await wl.release(); } catch { } }
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false }); // быстрые нажатия на iPhone не приближают экран
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); if (location.hash.startsWith('#/cook/')) wake(true); } });
 
 /* ---------- копия данных ---------- */
