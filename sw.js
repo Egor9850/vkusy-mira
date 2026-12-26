@@ -1,5 +1,5 @@
 // V меняй при каждом выпуске. Фото лежат отдельно и повторно не скачиваются: новому фото давай новое имя
-const V = 'vkusy-21', IMG = 'vkusy-img';
+const V = 'vkusy-22', IMG = 'vkusy-img';
 const FILES = ['./', 'index.html', 'style.css', 'data.js', 'calc.js', 'kitchen.js', 'app.js', 'manifest.json', 'icons/180.png', 'icons/192.png', 'icons/512.png',
   ...['ge', 'ru', 'ua', 'kz', 'ar', 'it', 'tr', 'jp', 'mx', 'cn', 'kr', 'th', 'in', 'gr', 'de', 'fr', 'us', 'quick', 'lost', 'names'].map(f => 'recipes/' + f + '.js')];
 const PICS = ('adj imer khin khar badr chakh lobio pela tkem tarkh szech ' +
@@ -12,7 +12,8 @@ const PICS = ('adj imer khin khar badr chakh lobio pela tkem tarkh szech ' +
   'padthai tomyum tomkha greencurry massaman krapow somtam satay friedrice mangorice butterchicken tikka biryani palak dal chana samosa naan raita mangolassi ' +
   'moussaka souvlaki gyros greeksalad tzatziki spanakopita pastitsio avgolemono fasolada loukoumades schnitzel sauerbraten rouladen kaesespaetzle kartoffelsalat reibekuchen currywurst linsensuppe brezel schwarzwald ' +
   'onionsoup quiche bourguignon coqauvin ratatouille gratin croque crepes cremebrulee mousse burger ribs pulledpork maccheese buffalo coleslaw pancakes cheesecake brownies cookies ' +
-  'chkmeruli ojakhuri ajapsandali satsivi pkhali chashushuli chikhirtma kubdari mchadi churchkhela okroshka solyanka ukha rassolnik shuba kholodets kotlety grechka napoleon kvas').split(' ').map(f => 'img/' + f + '.jpg');
+  'chkmeruli ojakhuri ajapsandali satsivi pkhali chashushuli chikhirtma kubdari mchadi churchkhela okroshka solyanka ukha rassolnik shuba kholodets kotlety grechka napoleon kvas' +
+  ' kapusnyak kulish halushky bohrach kruchenyky pechenya coldborshch lvivcheesecake kutia pampukhy kespe shashlik shelpek chebureki achichuk tabanan chakchak kozhe morkovcha dymdama mansaf maqluba fattoush kibbeh kunafa foul mujaddara muhammara koshari manakish').split(' ').map(f => 'img/' + f + '.jpg');
 async function pics() { const c = await caches.open(IMG); for (const p of PICS) if (!await c.match(p)) await c.add(p).catch(() => {}); }
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('vkusy-') && n !== V && n !== IMG).map(n => caches.delete(n)))).then(() => self.clients.claim())));
