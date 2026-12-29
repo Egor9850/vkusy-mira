@@ -3,14 +3,14 @@ const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const I = {
   back: '<path d="M15 5l-7 7 7 7"/>', heart: '<path d="M12 20S4 15 4 9a4.3 4.3 0 0 1 8-2.2A4.3 4.3 0 0 1 20 9c0 6-8 11-8 11Z"/>', flag: '<path d="M6 21V4h12l-3 4 3 4H6"/>',
-  home: '<path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/>', fridge: '<path d="M6 3h12v18H6zM6 10h12M9 6v1M9 13v3"/>', cart: '<path d="M3 4h3l2 11h10l2-8H7"/><circle cx="9" cy="19" r="1"/><circle cx="17" cy="19" r="1"/>',
+  home: '<path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/>', lock: '<path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>', fridge: '<path d="M6 3h12v18H6zM6 10h12M9 6v1M9 13v3"/>', cart: '<path d="M3 4h3l2 11h10l2-8H7"/><circle cx="9" cy="19" r="1"/><circle cx="17" cy="19" r="1"/>',
   me: '<path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6"/>', cal: '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>', more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', set: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'
 };
 const ico = (n, f) => `<svg viewBox="0 0 24 24" class="${f ? 'f' : ''}" aria-hidden="true">${I[n]}</svg>`;
 const ib = (a, n, label, on, d = '') => `<button class="ic ${on ? 'on' : ''}" data-a="${a}" ${d} aria-label="${label}" ${on === undefined ? '' : `aria-pressed="${!!on}"`}>${ico(n, 1)}</button>`;
 
 /* ---------- хранение: IndexedDB, фото лежат как ArrayBuffer (Blob в iOS портится) ---------- */
-let db, S = { fav: [], want: [], cooked: {}, notes: {}, shop: [], fridge: [], forms: [], theme: 'auto', lang: '', cooker: 'oven', basket: 1, fan: false, spoon: false, avoid: [], cfg: {}, rate: {}, cols: {}, plan: {}, filt: {} }, MY = [], PH = {}, urls = {};
+let db, S = { fav: [], want: [], cooked: {}, notes: {}, shop: [], fridge: [], forms: [], theme: 'auto', lang: '', cooker: 'oven', basket: 1, fan: false, spoon: false, avoid: [], cfg: {}, rate: {}, cols: {}, plan: {}, filt: {}, open: [] }, MY = [], PH = {}, urls = {};
 const rq = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const store = m => db.transaction('kv', m).objectStore('kv');
 async function openDB() {
@@ -35,6 +35,28 @@ async function shrink(file) {
 }
 function pick(accept, cb) { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.style.display = 'none'; document.body.append(i); i.onchange = () => { if (i.files[0]) cb(i.files[0]); i.remove(); }; i.click(); }
 
+/* ---------- закрытые рецепты: только в Android (window.Ads из android.js), на сайте открыто всё ---------- */
+const FREE = new Set(); { const n = {}; for (const r of RECIPES) if (r.cat.includes('quick') || (n[r.c || 'lost'] = (n[r.c || 'lost'] || 0) + 1) <= (r.c ? 10 : 3)) FREE.add(r.id); }
+const locked = r => !!window.Ads && !Ads.plus && !isMy(r) && !FREE.has(r.id) && !S.open.includes(r.id);
+let adBusy = '';
+let hadPlus = !!window.Ads?.plus;
+window.adsChanged = () => { if ($('#lock') || $('#sheet .set') || Ads.plus !== hadPlus) { hadPlus = Ads.plus; const st = $('#sheet .set'); keep(undefined, 1); if (st) A.settings(); } };
+window.adDone = how => {
+  const id = adBusy; adBusy = ''; if (!id) return;
+  if (how === 'ok' || how === 'none') { if (!S.open.includes(id)) S.open.push(id); save(); toast(how === 'ok' ? 'Рецепт открыт навсегда' : 'Рекламы сейчас нет, поэтому рецепт открыт просто так'); if (location.hash === '#/r/' + id) { R = null; keep(0); } return; }
+  toast(how === 'net' ? 'Реклама не загрузилась. Проверь интернет' : 'Досмотри рекламу до конца, и рецепт откроется'); if ($('#lock')) keep();
+};
+function lockPage(r) {
+  const bad = avoids(r); Ads.prepare();
+  app.innerHTML = H(`<div class="ph low">${pic(r)}<div class="bar">${ib('back', 'back', 'Назад')}<u></u>${ib('lfav', 'heart', 'Избранное', S.fav.includes(r.id), `data-id="${esc(r.id)}"`)}</div></div>
+  <h1>${esc(r.name)}</h1><div class="meta"><span>${r.lost ? esc(r.lost.when) : CUISINES[r.c]?.name + ' кухня'}</span></div>
+  ${bad.length ? `<p class="warn">В составе есть: ${bad.map(a => lc(tr(AVOID[a]))).join(', ')}</p>` : ''}
+  <div class="box" id="lock"><div class="lk">${ico('lock')}<b>Рецепт пока закрыт</b></div><p>Посмотри одну рекламу, и он откроется навсегда.</p>
+  <button class="btn pri" data-a="watch" data-id="${esc(r.id)}" ${adBusy ? 'disabled' : ''}>${adBusy ? 'Загружаю рекламу…' : 'Посмотреть рекламу и открыть'}</button></div>
+  ${plusBox()}`);
+}
+const plusBox = () => `<div class="box gap"><b>Platelore Plus</b><p class="sm" style="margin:6px 0 12px">Все рецепты сразу и никакой рекламы. Платишь один раз.</p><button class="btn" data-a="buy">${Ads.price ? esc(tr('Купить за') + ' ' + Ads.price) : 'Купить Plus'}</button></div>`;
+
 /* ---------- общее ---------- */
 const all = () => RECIPES.concat(MY), find = id => all().find(r => r.id === id), isMy = r => MY.includes(r);
 const tog = (a, id) => { const i = a.indexOf(id); i < 0 ? a.push(id) : a.splice(i, 1); return i < 0; };
@@ -42,12 +64,12 @@ let tt; function toast(t) { const e = $('#toast'); e.textContent = tr(t); e.clas
 function sheet(h) { $('#sheet').innerHTML = H(`<div class="sh" role="dialog" aria-modal="true">${h}</div>`); $('#sheet').hidden = false; }
 function closeSheet() { $('#sheet').hidden = true; $('#sheet').innerHTML = ''; }
 const go = h => { location.hash = h; };
-const card = (r, sub) => `<button class="card" data-a="go" data-h="/r/${esc(r.id)}"><i>${pic(r)}</i><b>${esc(r.name)}</b><span class="dim sm">${sub || (r.lost ? esc(r.lost.when) : r.time ? hm(r.time) : 'Мой рецепт')}</span></button>`;
+const card = (r, sub) => `<button class="card" data-a="go" data-h="/r/${esc(r.id)}"><i>${pic(r)}${locked(r) ? `<u class="lc" role="img" aria-label="Закрыт">${ico('lock')}</u>` : ''}</i><b>${esc(r.name)}</b><span class="dim sm">${sub || (r.lost ? esc(r.lost.when) : locked(r) ? 'Открыть за рекламу' : r.time ? hm(r.time) : 'Мой рецепт')}</span></button>`;
 const grid = a => `<div class="grid">${a.map(r => card(r)).join('')}</div>`;
 const top_ = (t, x = '') => `<div class="top">${ib('back', 'back', 'Назад')}<h1>${esc(t)}</h1>${x}</div>`;
 const empty = t => `<div class="empty">${t}</div>`;
 const norm = s => s.toLowerCase().replace(/ё/g, 'е');
-const match = (r, q) => q.split(/\s+/).every(w => norm([r.name, CUISINES[r.c]?.name, ...r.ing.map(i => i[2])].filter(Boolean).map(x => D ? x + ' ' + tr(x) : x).join(' ')).includes(w));
+const match = (r, q) => q.split(/\s+/).every(w => norm([r.name, CUISINES[r.c]?.name, ...(locked(r) ? [] : r.ing.map(i => i[2]))].filter(Boolean).map(x => D ? x + ' ' + tr(x) : x).join(' ')).includes(w));
 
 /* ---------- экраны ---------- */
 let R = null, cookI = 0, E = null, fq = '';
@@ -78,6 +100,7 @@ function qty(i, r) {
 const avoids = r => { const h = contains(r.ing.map(i => ({ name: i[2] }))); return S.avoid.filter(a => h.includes(a)); };
 function recipe(id) {
   const r = find(id); if (!r) return list('Рецепт не найден', []);
+  if (locked(r)) return lockPage(r);
   load(id); const v = view(r), o = r.from && RECIPES.find(x => x.id === r.from), cooked = S.cooked[id] || 0;
   const chg = i => i.ch || (o && !o.ing.some(x => x[2] === r.ing[i.i][2] && x[0] === r.ing[i.i][0] && x[1] === r.ing[i.i][1]));
   const nu = nutrition(v.ing, v.serv), bad = S.avoid.filter(a => contains(v.ing).includes(a)), st = S.rate[id] || 0, canAir = !!AIR[id], oven = hasOven(r);
@@ -129,7 +152,7 @@ function formSheet() {
   <button class="btn pri" data-a="fok">Пересчитать</button>${R.form ? '<button class="btn gap" data-a="freset">Как в рецепте</button>' : ''}`);
 }
 function cook(id) {
-  const r = find(id); if (!r) return go('/');
+  const r = find(id); if (!r) return go('/'); if (locked(r)) return location.replace('#/r/' + id);
   load(id); const sts = view(r).steps; cookI = Math.min(cookI, sts.length - 1); const s = sts[cookI], last = cookI === sts.length - 1;
   app.innerHTML = H(`<div class="top"><button class="ic" data-a="cookx" aria-label="Закрыть">${ico('x')}</button><b style="flex:1">${esc(r.name)}</b><button class="chip" data-a="cooking">Продукты</button></div>
   <div class="prog"><i style="width:${(cookI + 1) / sts.length * 100}%"></i></div>
@@ -148,7 +171,7 @@ function fridgeUp() {
   const a = all().filter(r => !avoids(r).length).map(r => { const need = needOf(r), miss = need.filter(n => !S.fridge.includes(n)); return { r, miss, have: need.length - miss.length, p: need.length ? 1 - miss.length / need.length : 0 }; }).filter(x => x.have).sort((a, b) => a.miss.length - b.miss.length || b.p - a.p);
   const near = a.filter(x => x.miss.length <= 2).length;
   $('#fgo').hidden = !a.length; $('#fgo').textContent = tr(near ? 'Показать блюда: ' + near : 'Показать похожие блюда');
-  $('#fr').innerHTML = H(a.length ? `<h2>Можно приготовить</h2><div class="grid">${a.slice(0, 24).map(x => card(x.r, x.miss.length ? tr('Не хватает:') + ' ' + esc(lc(x.miss.slice(0, 3).map(tr).join(', '))) + (x.miss.length > 3 ? ' ' + tr(`и ещё ${x.miss.length - 3}`) : '') : 'Всё есть!')).join('')}</div>` : '');
+  $('#fr').innerHTML = H(a.length ? `<h2>Можно приготовить</h2><div class="grid">${a.slice(0, 24).map(x => card(x.r, locked(x.r) ? tr(`есть ${x.have} из ${x.have + x.miss.length}`) : x.miss.length ? tr('Не хватает:') + ' ' + esc(lc(x.miss.slice(0, 3).map(tr).join(', '))) + (x.miss.length > 3 ? ' ' + tr(`и ещё ${x.miss.length - 3}`) : '') : 'Всё есть!')).join('')}</div>` : '');
 }
 function shop() {
   const g = {}; S.shop.forEach((i, n) => (g[aisleOf(i.name)] ||= []).push([i, n]));
@@ -166,7 +189,7 @@ const week = () => Array.from({ length: 7 }, (_, i) => { const d = new Date(); d
 function plan() {
   const w = week(), any = w.some(d => S.plan[d.k]?.some(find));
   app.innerHTML = H(`<div class="top"><h1>План на неделю</h1></div><div class="row"><button class="btn pri" data-a="pgen">Составить за меня</button>${any ? '<button class="btn" data-a="pshop">Всё в покупки</button>' : ''}</div>
-  ${w.map(d => `<div class="box"><div class="step"><b>${cap1(tr(d.n))} <span class="dim sm" style="font-weight:400">${d.d}</span></b><button class="ic" data-a="ppick" data-k="${d.k}" aria-label="Добавить блюдо">+</button></div>${(S.plan[d.k] || []).map((id, i) => { const r = find(id); return r ? `<div class="pl"><button data-a="go" data-h="/r/${esc(id)}"><i>${pic(r)}</i><span>${esc(r.name)}<small class="dim">${r.time ? hm(r.time) : ''}</small></span></button><button class="x" data-a="pdel" data-k="${d.k}" data-i="${i}" aria-label="Убрать">×</button></div>` : ''; }).join('')}</div>`).join('')}`);
+  ${w.map(d => `<div class="box"><div class="step"><b>${cap1(tr(d.n))} <span class="dim sm" style="font-weight:400">${d.d}</span></b><button class="ic" data-a="ppick" data-k="${d.k}" aria-label="Добавить блюдо">+</button></div>${(S.plan[d.k] || []).map((id, i) => { const r = find(id); return r ? `<div class="pl"><button data-a="go" data-h="/r/${esc(id)}"><i>${pic(r)}</i><span>${esc(r.name)}<small class="dim">${locked(r) ? 'Закрыт' : r.time ? hm(r.time) : ''}</small></span></button><button class="x" data-a="pdel" data-k="${d.k}" data-i="${i}" aria-label="Убрать">×</button></div>` : ''; }).join('')}</div>`).join('')}`);
 }
 /* фильтры */
 const FLT = [['t60', 'До часа', r => r.time && r.time <= 60], ['t120', 'До двух часов', r => r.time && r.time <= 120], ['easy', 'Легко', r => r.lvl === 'Легко'], ['air', 'Для аэрогриля', r => AIR[r.id]], ['rated', 'Моя оценка 4–5', r => S.rate[r.id] >= 4],
@@ -234,8 +257,10 @@ let R_;
 /* ---------- действия ---------- */
 const A = {
   go: d => go(d.h), back: () => history.length > 1 ? history.back() : go('/'), close: closeSheet,
-  lucky: () => { const a = RECIPES.filter(r => !r.lost && !avoids(r).length); if (!a.length) return toast('Нет подходящих блюд'); go('/r/' + a[Math.random() * a.length | 0].id); },
+  lucky: () => { const a = RECIPES.filter(r => !r.lost && !locked(r) && !avoids(r).length); if (!a.length) return toast('Нет подходящих блюд'); go('/r/' + a[Math.random() * a.length | 0].id); },
   fav: () => { toast(tog(S.fav, R.id) ? 'В избранном' : 'Убрано из избранного'); save(); keep(); },
+  lfav: d => { toast(tog(S.fav, d.id) ? 'В избранном' : 'Убрано из избранного'); save(); keep(); },
+  watch: d => { if (adBusy) return; adBusy = d.id; keep(); Ads.watch(); }, buy: () => Ads.buy(), adform: () => Ads.form(),
   want: () => { toast(tog(S.want, R.id) ? 'Добавлено в «Хочу приготовить»' : 'Убрано из «Хочу приготовить»'); save(); keep(); },
   serv: d => { const r = find(R.id), n = Math.max(1, Math.min(50, Math.round(r.serv * R.k) + +d.d)); R.k = n / r.serv; R.form = null; cfgSave(); keep(); },
   cooker: d => { if (d.k === 'air' && !AIR[R.id]) return toast(isMy(find(R.id)) ? 'Для своих рецептов время аэрогриля пока не рассчитать' : 'Это блюдо в аэрогриле не приготовить'); R.cooker = d.k; if (d.k === 'air' && R.form) { R.form = null; R.k = 1; } cfgSave(); keep(); },
@@ -251,11 +276,11 @@ const A = {
   planadd: () => sheet(`<h3>Когда готовим?</h3>${week().map(d => `<button class="ing" data-a="pday" data-k="${d.k}"><span>${cap1(tr(d.n))}</span><em class="dim">${d.d}</em></button>`).join('')}`),
   pday: d => { (S.plan[d.k] ||= []).push(R.id); save(); closeSheet(); toast('Добавлено в план'); },
   pdel: d => { S.plan[d.k].splice(d.i, 1); save(); keep(); },
-  ppick: d => sheet(`<h3>Что готовим?</h3><div class="gap"></div>${all().map(r => `<div class="pl"><button data-a="padd" data-k="${d.k}" data-id="${esc(r.id)}"><i>${pic(r)}</i><span>${esc(r.name)}<small class="dim">${r.time ? hm(r.time) : ''}</small></span></button></div>`).join('')}`),
+  ppick: d => sheet(`<h3>Что готовим?</h3><div class="gap"></div>${all().filter(r => !locked(r)).map(r => `<div class="pl"><button data-a="padd" data-k="${d.k}" data-id="${esc(r.id)}"><i>${pic(r)}</i><span>${esc(r.name)}<small class="dim">${r.time ? hm(r.time) : ''}</small></span></button></div>`).join('')}`),
   padd: d => { (S.plan[d.k] ||= []).push(d.id); save(); closeSheet(); keep(); },
-  pgen: () => { const main = all().filter(r => r.cat?.some(c => ['main', 'soup', 'bake', 'snack'].includes(c)) && !avoids(r).length), used = week().flatMap(d => S.plan[d.k] || []); if (!main.length) return toast('Нет подходящих блюд'); let pool = [];
+  pgen: () => { const main = all().filter(r => r.cat?.some(c => ['main', 'soup', 'bake', 'snack'].includes(c)) && !locked(r) && !avoids(r).length), used = week().flatMap(d => S.plan[d.k] || []); if (!main.length) return toast('Нет подходящих блюд'); let pool = [];
     for (const d of week()) { if (S.plan[d.k]?.length) continue; if (!pool.length) { pool = main.filter(r => !used.includes(r.id)); if (!pool.length) pool = [...main]; pool.sort(() => Math.random() - .5); } const r = pool.pop(); used.push(r.id); S.plan[d.k] = [r.id]; } save(); keep(); toast('Свободные дни заполнены'); },
-  pshop: () => { for (const d of week()) for (const id of S.plan[d.k] || []) { const r = find(id); if (r) addShop(resolve(r, (c => ({ ...c, cooker: c.cooker || S.cooker }))({ ...CFG, ...(S.cfg[id] || {}) }), S.basket).ing); } save(); toast('Продукты на неделю в покупках'); },
+  pshop: () => { for (const d of week()) for (const id of S.plan[d.k] || []) { const r = find(id); if (r && !locked(r)) addShop(resolve(r, (c => ({ ...c, cooker: c.cooker || S.cooker }))({ ...CFG, ...(S.cfg[id] || {}) }), S.basket).ing); } save(); toast('Продукты на неделю в покупках'); },
   col: () => sheet(`<h3>Мои подборки</h3>${Object.keys(S.cols).map((n, i) => `<button class="ing" data-a="cadd" data-i="${i}"><span>${esc(n)}</span><em>${S.cols[n].includes(R.id) ? '✓' : '+'}</em></button>`).join('')}<label for="cn">Новая подборка</label><div class="row"><input id="cn" maxlength="40" placeholder="Например: на праздник"><button class="btn" style="flex:none;width:auto" data-a="cnew">Создать</button></div>`),
   cadd: d => { const n = Object.keys(S.cols)[d.i]; tog(S.cols[n], R.id); if (!S.cols[n].length) delete S.cols[n]; save(); A.col(); },
   cnew: () => { const n = $('#cn').value.trim(); if (!n || n === '__proto__') return toast('Напиши название'); (S.cols[n] ||= []).includes(R.id) || S.cols[n].push(R.id); save(); closeSheet(); toast('Добавлено в подборку'); },
@@ -296,10 +321,11 @@ const A = {
   fr: d => { tog(S.fridge, d.n); save(); fridgeUp(); }, fclear: () => { S.fridge = []; save(); keep(); },
   sdone: d => { S.shop[d.i].done = !S.shop[d.i].done; save(); keep(); }, sclean: () => { S.shop = S.shop.filter(i => !i.done); save(); keep(); },
   settings: () => { const seg = (a, v, o) => `<div class="seg">${o.map(([k, n]) => `<button data-a="${a}" data-v="${k}" class="${String(v) === String(k) ? 'on' : ''}" aria-pressed="${String(v) === String(k)}">${n}</button>`).join('')}</div>`;
-    sheet(`<div class="top" style="margin:0"><h3 style="flex:1">Настройки</h3>${ib('close', 'x', 'Закрыть')}</div>
+    sheet(`<div class="top set" style="margin:0"><h3 style="flex:1">Настройки</h3>${ib('close', 'x', 'Закрыть')}</div>
+    ${window.Ads ? Ads.plus ? '<p class="tag gap">Platelore Plus включён</p>' : plusBox() : ''}
     <label>На чём обычно готовишь</label>${seg('gcook', S.cooker, [['oven', 'Плита и духовка'], ['air', 'Аэрогриль']])}<label>Корзина аэрогриля</label>${seg('gbask', S.basket, BASKETS.map((b, i) => [i, b]))}<label>Духовка</label>${seg('gfan', S.fan ? 1 : 0, [[0, 'Верх и низ'], [1, 'Конвекция']])}<label>Ложки</label>${seg('gspoon', S.spoon ? 1 : 0, [[0, 'Ложками'], [1, 'В граммах']])}
     <label>Не ем</label><div class="chips wrap" style="margin-top:0">${Object.entries(AVOID).map(([k, n]) => `<button class="chip ${S.avoid.includes(k) ? 'on' : ''}" data-a="gav" data-k="${k}" aria-pressed="${S.avoid.includes(k)}">${n}</button>`).join('')}</div><p class="dim sm gap">Приложение смотрит только на названия продуктов. При аллергии читай состав на упаковке.</p>
-    <label>Тема</label>${seg('gtheme', S.theme, [['auto', 'Как в телефоне'], ['light', 'Светлая'], ['dark', 'Тёмная']])}<label>Язык</label>${seg('glang', lang, Object.entries(LANGS))}<button class="btn" style="margin-top:22px" data-a="backup">Сохранить копию</button><button class="btn gap" data-a="restore">Восстановить из копии</button><p class="dim sm gap" style="margin-bottom:0">В копии твои рецепты, фото, заметки, план и списки.</p><p class="sm gap" style="margin-bottom:0"><a href="https://egor9850.github.io/vkusy-mira/privacy.html#${lang}" target="_blank" rel="noopener" style="color:inherit;display:inline-block;padding:12px 0">Политика конфиденциальности</a></p>`); },
+    <label>Тема</label>${seg('gtheme', S.theme, [['auto', 'Как в телефоне'], ['light', 'Светлая'], ['dark', 'Тёмная']])}<label>Язык</label>${seg('glang', lang, Object.entries(LANGS))}<button class="btn" style="margin-top:22px" data-a="backup">Сохранить копию</button><button class="btn gap" data-a="restore">Восстановить из копии</button><p class="dim sm gap" style="margin-bottom:0">В копии твои рецепты, фото, заметки, план и списки.</p><p class="sm gap" style="margin-bottom:0"><a href="https://egor9850.github.io/vkusy-mira/privacy.html#${lang}" target="_blank" rel="noopener" style="color:inherit;display:inline-block;padding:12px 0">Политика конфиденциальности</a></p>${window.Ads?.privacy ? '<button class="btn gap" data-a="adform">Настройки рекламы</button>' : ''}`); },
   gcook: d => { S.cooker = d.v; for (const c of Object.values(S.cfg)) c.cooker = null; A.gdone(); }, gbask: d => { S.basket = +d.v; A.gdone(); }, gfan: d => { S.fan = d.v === '1'; for (const c of Object.values(S.cfg)) c.fan = S.fan; A.gdone(); }, gspoon: d => { S.spoon = d.v === '1'; A.gdone(); }, gav: d => { tog(S.avoid, d.k); A.gdone(); }, glang: async d => { try { await setLang(d.v); } catch { return toast('Не получилось загрузить язык'); } S.lang = d.v; A.gdone(); }, gtheme: d => { S.theme = d.v; theme(); A.gdone(); },
   gdone: () => { save(); R = null; const y = $('.sh')?.scrollTop || 0; keep(undefined, 1); A.settings(); $('.sh').scrollTop = y; },
   backup, restore: () => pick('.json,application/json', restore),
@@ -327,7 +353,7 @@ const NAV = [['/', 'home', 'Главная'], ['/fridge', 'fridge', 'Что до
 function route() {
   const [, p = '', id = ''] = location.hash.slice(1).split('/');
   document.body.classList.toggle('cook', p === 'cook'); wake(p === 'cook'); if (p !== 'cook') window.speechSynthesis?.cancel();
-  document.body.classList.toggle('editing', p === 'edit');
+  document.body.classList.toggle('editing', p === 'edit'); window.Ads?.strip(p !== 'cook' && p !== 'edit');
   ({ c: () => list((CUISINES[id]?.name || '') + ' кухня', RECIPES.filter(r => r.c === id)), cat: () => list(CATS.find(c => c[0] === id)?.[1] || '', all().filter(r => r.cat?.includes(id))), r: () => recipe(id), cook: () => cook(id), fridge, shop, plan, filters, my: mine, tech, edit }[p] || home)();
   $('#nav').innerHTML = H(NAV.map(n => `<button class="${n[0] === '/' + p ? 'on' : ''}" data-a="go" data-h="${n[0]}">${ico(n[1])}${n[2]}</button>`).join(''));
 }

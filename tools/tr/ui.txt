@@ -316,3 +316,23 @@
 По составу и отзывам|Based on the label and reviews|Nach Zutatenliste und Berichten
 Догадка по вкусу|A guess by taste|Nach Geschmack geraten
 Политика конфиденциальности|Privacy policy|Datenschutzerklärung
+Рецепт открыт навсегда|Recipe unlocked for good|Rezept dauerhaft freigeschaltet
+Рекламы сейчас нет, поэтому рецепт открыт просто так|No ad available right now, so the recipe is yours anyway|Gerade gibt es keine Werbung, das Rezept ist trotzdem offen
+Реклама не загрузилась. Проверь интернет|The ad did not load. Check your connection|Die Werbung wurde nicht geladen. Prüf dein Internet
+Досмотри рекламу до конца, и рецепт откроется|Watch the ad to the end to unlock the recipe|Sieh die Werbung bis zum Ende, dann öffnet sich das Rezept
+Рецепт пока закрыт|This recipe is locked|Dieses Rezept ist noch gesperrt
+Посмотри одну рекламу, и он откроется навсегда.|Watch one ad and it stays unlocked for good.|Sieh dir eine Werbung an, dann bleibt es für immer offen.
+Посмотреть рекламу и открыть|Watch an ad to unlock|Werbung ansehen und öffnen
+Загружаю рекламу…|Loading the ad…|Werbung wird geladen…
+Закрыт|Locked|Gesperrt
+Открыть за рекламу|Unlock with an ad|Mit Werbung öffnen
+Все рецепты сразу и никакой рекламы. Платишь один раз.|All recipes at once and no ads. Pay once.|Alle Rezepte sofort und keine Werbung. Einmal zahlen.
+Купить за|Buy for|Kaufen für
+Купить Plus|Buy Plus|Plus kaufen
+Platelore Plus включён|Platelore Plus is on|Platelore Plus ist aktiv
+Настройки рекламы|Ad settings|Werbeeinstellungen
+есть # из #|you have # of #|# von # vorhanden
+Покупка сейчас недоступна. Проверь интернет и Google Play|Purchases are unavailable right now. Check your connection and Google Play|Der Kauf ist gerade nicht möglich. Prüf Internet und Google Play
+Platelore Plus включён. Спасибо!|Platelore Plus is on. Thank you!|Platelore Plus ist aktiv. Danke!
+Оплата обрабатывается. Plus включится сам|Your payment is being processed. Plus will turn on by itself|Die Zahlung wird bearbeitet. Plus schaltet sich von selbst ein
+Покупка не прошла. Попробуй ещё раз|The purchase did not go through. Try again|Der Kauf hat nicht geklappt. Versuch es noch einmal
