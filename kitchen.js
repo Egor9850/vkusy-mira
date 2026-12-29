@@ -150,7 +150,18 @@ const HAS = {
   milk: /^молоко|мацони|ниттер|шоколад белый|масло для сло|крем-фреш|сыр|печенье|брынз|сулугуни|моцарел|масло сливоч|сметан|гауда|творог|фета|^сливки|^йогурт|кефир|рикотт|масло топл|мороженое|маскарпоне|сгущ|панир(?!ов)|шоколад молоч/i,
   egg: /^яйц|^яиц|желт(ок|ки)|белки яич|майонез|савоярди|лапша яичная/i, nut: /орех|марципан|кешью|миндал|фундук|фисташ|арахис/i, gluten: /мука (пшен|ржан|для|из мацы)|^мука$|кечап манис|кускус|вермишель|инджера|мсемен|кнедлики|крекеры|закваска|соевый соус|овсян|хлеб|макарон|манк|манная|булгур|сухар|лепёшки пита|пряники|печенье|перлов|^квас$|лаваш|лапша(?! рисовая| стеклянная)|спагетти|булочк|тальятелле|листы для лазаньи|савоярди|тесто фило|тесто для (гёдза|вонтонов)|тортильи пшен|вино шаосин|доубань|кочудян|соус устричный|пшениц|катаифи|хойсин|тонкацу|чунджан|^пиво|тесто слоён|тесто для спринг/i, soy: /соев|кечап манис|темпе(?!р)|хойсин|тонкацу|чунджан|тамари(?!нд)|тофу|мисо|доубань|кочудян|соус устричный/i
 };
-const contains = ing => Object.keys(HAS).filter(k => ing.some(i => !i.off && HAS[k].test(i.name)));
+// то же для своих рецептов, записанных по-английски или по-немецки
+const HASL = {
+  meat: /beef|veal|lamb|mutton|pork|\bham\b|bacon|sausage|chicken|turkey|\bduck|goose|\bmeat|\bmince(?!d? garlic)|prosciutto|chorizo|salami|\blard|gelatin|(?<!vegetable )(?<!mushroom )(broth|\bstock)|rind(er|fleisch)|kalb|lamm|schwein|schinken|speck|w[uü]rst|hähnchen|huhn|hühner|\bpute|\bente|\bgans|(?<!frucht)fleisch|\bhack|schmalz|(?<!gemüse)brühe/i,
+  pork: /pork|\bham\b|bacon|prosciutto|chorizo|salami|\blard|sausage|gelatin|schwein|schinken|speck|w[uü]rst/i,
+  fish: /fish|salmon|\btuna|\bcod\b|trout|herring|anchov|shrimp|prawn|\bcrab|squid|mussel|\bclam|oyster|octopus|scallop|caviar|worcester|mackerel|kimchi|dashi|surimi|fisch|lachs|forelle|\bhering|sardel|sardin|garnele|krabbe|muschel|kabeljau|makrele|kaviar/i,
+  milk: /(?<!(coconut|almond|oat|soy|rice) )\bmilk|(?<!kokos|mandel|hafer|soja|reis)milch|(?<!(peanut|cocoa) )(?<!erdnuss|kakao)butter(?!nut)|cheese|(?<!coconut )\bcream\b(?! of tartar)|yogh?urt|joghurt|quark|käse|(?<!kokos)sahne|schmand|mozzarella|parmesan|\bfeta|ricotta|mascarpone|kefir|\bghee|gouda|cheddar/i,
+  egg: /\beggs?\b|\bei(er\w*|gelb\w*|weiß\w*)?\b|mayonnaise|meringue|baiser/i,
+  nut: /(?<!coco|butter|dough|do)nuts?\b|almond|cashew|pistachio|hazel|pecan|marzipan|(?<!kokos|muskat)n[uü]ss|mandel|pistazie|nutella/i,
+  gluten: /(?<!(rice|corn|almond|chickpea|buckwheat|coconut|tapioca) )\bflour|(?<!reis|mais|mandel|kichererbsen|buchweizen|kokos)mehl|bread|pasta\b|(?<!(rice|glass) )noodle|spaghetti|mac+aroni|semolina|couscous|bulgur|barley|\brye|\boat|\bbeer|cracker|cookie|(?<!corn )tortilla|(?<!buck)wheat|phyllo|pastry|brot(?!h)|brötchen|(?<!reis|glas)nudel|grieß|graupen|hafer|roggen|(?<!buch)weizen|dinkel|keks|\bbier|soy sauce|sojaso|blätterteig|seitan|\bmalt|\bmalz/i,
+  soy: /\bsoy|soja|tofu|\bmiso|tempeh|edamame/i
+};
+const contains = ing => Object.keys(HAS).filter(k => ing.some(i => !i.off && (HAS[k].test(i.name) || HASL[k].test(i.name))));
 
 /* ---------- аэрогриль ----------
    steps: какие шаги заменить; ing: другое количество; fit: порций за раз в маленькой, средней и большой корзине */
@@ -338,7 +349,8 @@ function resolve(r, c, basket = 1) {
     return Object.assign(o, { name, de: de || '', q: q == null ? null : q * c.k * (t || 1) * (s ? s[2] : 1) });
   });
   const steps = r.steps.map((s, i) => {
-    if (useAir) return useAir.steps[i] ? { ...useAir.steps[i], ch: true } : s;
+    if (useAir && useAir.steps[i]) return { ...useAir.steps[i], t: tr(useAir.steps[i].t), ch: true };
+    s = { ...s, t: r.id.startsWith('my-') ? s.t : tr(s.t) }; if (useAir) return s;
     if (c.fan) { const t = s.t.replace(/(\d{3}) °C/g, (_, x) => x - 20 + ' °C'); return t === s.t ? s : { ...s, t, ch: true }; }
     return s;
   });
@@ -355,27 +367,28 @@ function toGrams(q, unit, name) { if (unit !== 'ч. л.' && unit !== 'ст. л.'
 
 /* ---------- рецепт из вставленного текста ---------- */
 function parseRecipe(txt) {
-  const U = [[/^(кг|килограмм\S*)\.?$/i, 'г', 1000], [/^(г|гр|грамм\S*)\.?$/i, 'г', 1], [/^(мл|миллилитр\S*)\.?$/i, 'мл', 1], [/^(л|литр\S*)\.?$/i, 'мл', 1000], [/^(шт|штук\S*)\.?$/i, 'шт', 1], [/^зуб\S*$/i, 'зуб.', 1]];
+  const U = [[/^(кг|килограмм\S*)\.?$/i, 'г', 1000], [/^(г|гр|грамм\S*)\.?$/i, 'г', 1], [/^(мл|миллилитр\S*)\.?$/i, 'мл', 1], [/^(л|литр\S*)\.?$/i, 'мл', 1000], [/^(шт|штук\S*)\.?$/i, 'шт', 1], [/^(зуб\S*|cloves?|zehen?)$/i, 'зуб.', 1],
+    [/^(kgs?|kilo\S*)$/i, 'г', 1000], [/^(g|grams?|gramm)$/i, 'г', 1], [/^(ml|millilit\S*)$/i, 'мл', 1], [/^(l|lit\S*)$/i, 'мл', 1000], [/^(pcs?|pieces?|stk|stück)$/i, 'шт', 1], [/^cups?$/i, 'мл', 240], [/^fl/i, 'мл', 30], [/^(oz|ounces?)$/i, 'г', 28], [/^(lbs?|pounds?)$/i, 'г', 454]];
   const FRN = { '½': .5, '¼': .25, '¾': .75, '⅓': .33, '⅔': .67 };
-  const NUM = '(\\d+\\s*[½¼¾⅓⅔]|\\d+\\s+\\d/\\d|\\d+/\\d+|\\d+(?:[.,]\\d+)?|[½¼¾⅓⅔])(?:\\s*[-–—]\\s*\\d+(?:[.,]\\d+)?)?', UN = '(ст\\.?\\s*л(?:ож\\S*|\\.)?|ч\\.?\\s*л(?:ож\\S*|\\.)?|столов\\S+\\s+лож\\S+|чайн\\S+\\s+лож\\S+|кг|килограмм[а-я]*|гр?|грамм[а-я]*|мл|миллилитр[а-я]*|л|литр[а-я]*|шт|штук[а-я]*|зубч[а-я]*)(?![а-яё])\\.?';
+  const NUM = '(\\d+\\s*[½¼¾⅓⅔]|\\d+\\s+\\d/\\d|\\d+/\\d+|\\d+(?:[.,]\\d+)?|[½¼¾⅓⅔])(?:\\s*[-–—]\\s*\\d+(?:[.,]\\d+)?)?', UN = '(ст\\.?\\s*л(?:ож\\S*|\\.)?|ч\\.?\\s*л(?:ож\\S*|\\.)?|столов\\S+\\s+лож\\S+|чайн\\S+\\s+лож\\S+|кг|килограмм[а-я]*|гр?|грамм[а-я]*|мл|миллилитр[а-я]*|л|литр[а-я]*|шт|штук[а-я]*|зубч[а-я]*|tbsps?|tablespoons?|tsps?|teaspoons?|el|tl|esslöffel|teelöffel|kgs?|kilo(?:gram)?m?s?|g|grams?|gramm|ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|pcs?|pieces?|stk|stück|cloves?|zehen?|cups?|fl\\.? ?oz|oz|ounces?|lbs?|pounds?)(?![а-яёa-zäöüß])\\.?';
   const num = s => { s = s.trim().replace(',', '.'); let m; if (FRN[s]) return FRN[s]; if ((m = s.match(/^(\d+)\s*([½¼¾⅓⅔])$/))) return +m[1] + FRN[m[2]]; if ((m = s.match(/^(?:(\d+)\s+)?(\d+)\/(\d+)$/))) return +(m[1] || 0) + m[2] / m[3]; return parseFloat(s); };
-  const unit = u => { u = (u || 'шт').trim(); if (/^(ст|столов)/i.test(u)) return ['ст. л.', 1]; if (/^(ч|чайн)/i.test(u)) return ['ч. л.', 1]; const f = U.find(x => x[0].test(u)); return f ? [f[1], f[2]] : ['шт', 1]; };
-  const cap = s => { s = s.replace(/^[\s:—–-]+|[\s:;,—–-]+$/g, ''); return s && s[0].toUpperCase() + s.slice(1); };
+  const unit = u => { u = (u || 'шт').trim(); if (/^(ст|столов|tb|tabl|el$|essl)/i.test(u)) return ['ст. л.', 1]; if (/^(ч|чайн|ts|tea|tl$|teel)/i.test(u)) return ['ч. л.', 1]; const f = U.find(x => x[0].test(u)); return f ? [f[1], f[2]] : ['шт', 1]; };
+  const cap = s => { s = s.replace(/^[\s:—–-]+|[\s:;,—–-]+$/g, ''); s = s.replace(/^of\s+/i, ''); return s && s[0].toUpperCase() + s.slice(1); };
   const ingr = l => {
     let m = l.match(new RegExp('^' + NUM + '\\s*(?:' + UN + ')?\\s+(\\D.*)$', 'i')); if (m) { const [u, k] = unit(m[2]); return [+(num(m[1]) * k).toFixed(3), u, cap(m[3]), '']; }
     m = l.match(new RegExp('^(\\D.*?)[\\s:—–-]+' + NUM + '\\s*(?:' + UN + ')?\\s*$', 'i')); if (m) { const [u, k] = unit(m[3]); return [+(num(m[2]) * k).toFixed(3), u, cap(m[1]), '']; }
-    m = l.match(/^(.{2,50}?)[\s:—–-]+по вкусу\.?$/i); return m ? [null, '', cap(m[1]), ''] : null;
+    m = l.match(/^(.{2,50}?)[\s:—–-]+(?:по вкусу|to taste|nach geschmack)\.?$/i); return m ? [null, '', cap(m[1]), ''] : null;
   };
   const lines = txt.split(/\r?\n/).map(l => l.replace(/^[\s•·*▪◦✓☐-]+/, '').trim()).filter(Boolean), r = { name: '', ing: [], steps: [], serv: null }; let sec = '';
   for (const l of lines) {
-    const sv = l.match(/порци\S*\s*[:—–-]?\s*(\d+)|^(?:на\s+)?(\d+)\s+порц/i); if (sv && l.length < 40) { r.serv = +(sv[1] || sv[2]); continue; }
-    if (l.length < 45 && /^(ингредиент|продукты|состав|что нужно|вам понадоб|понадобится)/i.test(l)) { sec = 'i'; continue; }
-    if (l.length < 45 && /^(приготовление|как (при)?готовить|способ приготов|инструкц|шаги|рецепт приготов)/i.test(l)) { sec = 's'; continue; }
+    const sv = l.match(/(?:порци\S*|serv(?:es|ings?)|portionen)\s*[:—–-]?\s*(\d+)|^(?:на\s+|für\s+)?(\d+)\s+(?:порц|serving|portion|person)/i); if (sv && l.length < 40) { r.serv = +(sv[1] || sv[2]); continue; }
+    if (l.length < 45 && /^(ингредиент|продукты|состав|что нужно|вам понадоб|понадобится|ingredients|you.ll need|zutaten)/i.test(l)) { sec = 'i'; continue; }
+    if (l.length < 45 && /^(приготовление|как (при)?готовить|способ приготов|инструкц|шаги|рецепт приготов|directions|instructions|method|preparation|steps|zubereitung|anleitung)/i.test(l)) { sec = 's'; continue; }
     if (!r.name) { r.name = l.slice(0, 80); continue; }
-    if (/^шаг\s*\d+\.?$/i.test(l)) { sec = 's'; continue; }
+    if (/^(шаг|step|schritt)\s*\d+[.:]?$/i.test(l)) { sec = 's'; continue; }
     const g = sec !== 's' && l.length < 80 ? ingr(l) : null;
     if (g) r.ing.push(g); else if (sec === 'i') r.ing.push([null, '', cap(l).slice(0, 60), '']);
-    else { const t = l.replace(/^(шаг\s*)?\d+\s*[.):]\s*/i, ''), m = t.match(/(\d+)(?:\s*[-–—]\s*\d+)?\s*(минут|мин|час)/i); if (t) r.steps.push({ t, ...(m ? { m: Math.min(1440, m[1] * (/час/i.test(m[2]) ? 60 : 1)) } : {}) }); }
+    else { const t = l.replace(/^((?:шаг|step|schritt)\s*)?\d+\s*[.):]\s*/i, ''), m = t.match(/(\d+)(?:\s*[-–—]\s*\d+)?\s*(минут|мин|час|min|hour|stunde|std)/i); if (t) r.steps.push({ t, ...(m ? { m: Math.min(1440, m[1] * (/час|hour|st/i.test(m[2]) ? 60 : 1)) } : {}) }); }
   }
   return r;
 }

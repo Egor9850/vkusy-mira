@@ -1,0 +1,318 @@
+Не удалось сохранить: в телефоне мало места|Could not save: not enough space on the phone|Speichern nicht möglich: zu wenig Platz auf dem Handy
+Мой рецепт|My recipe|Mein Rezept
+Назад|Back|Zurück
+Настройки|Settings|Einstellungen
+Блюдо или продукт|Dish or ingredient|Gericht oder Zutat
+Поиск|Search|Suche
+Фильтры|Filters|Filter
+Быстрое из того, что дома|Quick, from what you have|Schnell aus Vorräten
+# блюд|Dishes: #|Gerichte: #
+# блюдо|Dishes: #|Gerichte: #
+# блюда|Dishes: #|Gerichte: #
+# блюд до # минут|# dishes, up to # minutes|# Gerichte, bis # Minuten
+# блюдо до # минут|# dishes, up to # minutes|# Gerichte, bis # Minuten
+# блюда до # минут|# dishes, up to # minutes|# Gerichte, bis # Minuten
+Кухни|Cuisines|Länderküchen
+# рецептов|# recipes|# Rezepte
+Удиви меня|Surprise me|Überrasch mich
+Приёмы|Techniques|Handgriffe
+Здесь пока пусто|Nothing here yet|Hier ist noch nichts
+г|g|g
+мл|ml|ml
+шт|pcs|Stk.
+ч. л.|tsp|TL
+ст. л.|tbsp|EL
+зуб.|cloves|Zehen
+# г|# g|# g
+# мл|# ml|# ml
+# кг|# kg|# kg
+# л|# l|# l
+# шт|#|# Stk.
+# ч. л.|# tsp|# TL
+# ст. л.|# tbsp|# EL
+# зуб.|# cloves|# Zehen
+# ч|# h|# Std.
+# мин|# min|# Min.
+# ч # мин|# h # min|# Std. # Min.
+# сек|# s|# Sek.
+Рецепт не найден|Recipe not found|Rezept nicht gefunden
+Избранное|Favorites|Favoriten
+Хочу приготовить|Want to cook|Will ich kochen
+Ещё|More|Mehr
+руками # ч|hands-on # h|aktiv # Std.
+руками # мин|hands-on # min|aktiv # Min.
+руками # ч # мин|hands-on # h # min|aktiv # Std. # Min.
+приготовлено:|cooked:|gekocht:
+Как это было на вкус|What it tasted like|So hat es geschmeckt
+Что было на этикетке|What the label said|Was auf dem Etikett stand
+В составе есть:|Contains:|Enthält:
+Готовить|Cook|Kochen
+В план|Add to plan|In den Plan
+На чём готовишь|What you cook on|Womit kochst du
+Плита и духовка|Stove and oven|Herd und Ofen
+Аэрогриль|Air fryer|Heißluftfritteuse
+Всё сразу не поместится, готовь за # захода.|It won't all fit at once, cook in # batches.|Alles auf einmal passt nicht, gare in # Durchgängen.
+Поместится за один раз.|Fits in one batch.|Passt in einen Durchgang.
+Время примерное: модели греют по-разному, поэтому проверь на пару минут раньше.|Times are approximate: models heat differently, so check a couple of minutes early.|Die Zeiten sind ungefähr: Jedes Gerät heizt anders, also schau ein paar Minuten früher nach.
+Корзина до # л|Basket up to # l|Korb bis # l
+Корзина #–# л|Basket #–# l|Korb #–# l
+Корзина больше # л|Basket over # l|Korb über # l
+до # л|up to # l|bis # l
+#–# л|#–# l|#–# l
+больше # л|over # l|über # l
+Верх и низ|Top and bottom|Ober-/Unterhitze
+Конвекция|Fan|Umluft
+Порции|Servings|Portionen
+Меньше|Less|Weniger
+Больше|More|Mehr
+Форма:|Pan:|Form:
+Под мою форму|Fit my pan|An meine Form anpassen
+Продуктов в # раза от рецепта.|Ingredients × # of the recipe.|Zutaten × # gegenüber dem Rezept.
+Настроить вкус|Adjust taste|Geschmack anpassen
+Вернуть как в рецепте|Reset to the recipe|Wie im Rezept
+Продукты|Ingredients|Zutaten
+По-немецки|In German|Auf Deutsch
+без него|left out|ohne
+Добавить в покупки|Add to shopping list|Auf die Einkaufsliste
+В одной порции|Per serving|Pro Portion
+ккал|kcal|kcal
+белки|protein|Eiweiß
+жиры|fat|Fett
+углеводы|carbs|Kohlenhydrate
+Как готовить|How to cook|Zubereitung
+Подходит к блюду|Goes well with|Passt dazu
+Моя оценка|My rating|Meine Bewertung
+Оценка #|Rating #|Bewertung #
+Заметка|Note|Notiz
+Например: меньше соли|For example: less salt|Zum Beispiel: weniger Salz
+Приготовлено!|Cooked it!|Gekocht!
+Изменить|Edit|Bearbeiten
+Сделать своим|Make it mine|Zu meinem machen
+Закрыть|Close|Schließen
+Обычно|Normal|Normal
+Острота|Heat|Schärfe
+Без|None|Ohne
+Чуть|Mild|Mild
+Остро|Hot|Scharf
+Заменить или убрать продукт|Swap or remove an ingredient|Zutat ersetzen oder weglassen
+У меня есть|I have|Ich habe
+штук|pieces|Stück
+Пересчитать всё|Recalculate all|Alles umrechnen
+Чем заменить|Substitutes|Ersatz
+Вернуть в рецепт|Put back in the recipe|Wieder ins Rezept
+Готовить без него|Cook without it|Ohne kochen
+шаг #|step #|Schritt #
+Таймер # ч|Timer # h|Timer # Std.
+Таймер # мин|Timer # min|Timer # Min.
+Таймер # ч # мин|Timer # h # min|Timer # Std. # Min.
+Показать, как|Show me how|Zeig mir, wie
+Моя форма|My pan|Meine Form
+Круглая|Round|Rund
+Прямоугольная|Rectangular|Rechteckig
+С дыркой|Ring|Kranzform
+Маффины|Muffins|Muffins
+круглая # см|round # cm|rund # cm
+# × # см|# × # cm|# × # cm
+с дыркой # см|ring # cm|Kranzform # cm
+маффины|muffins|Muffins
+высота # см|height # cm|Höhe # cm
+толщина # см|thickness # cm|Dicke # cm
+Длина, см|Length, cm|Länge, cm
+Ширина, см|Width, cm|Breite, cm
+Ширина ячейки, см|Cup width, cm|Breite der Mulde, cm
+Диаметр, см|Diameter, cm|Durchmesser, cm
+Дырка, см|Hole, cm|Loch, cm
+Сколько штук|How many|Wie viele
+Толщина выпечки, см|Thickness of the bake, cm|Dicke des Gebäcks, cm
+Высота формы, см|Pan height, cm|Höhe der Form, cm
+В рецепте:|In the recipe:|Im Rezept:
+Пересчитать|Recalculate|Umrechnen
+Как в рецепте|As in the recipe|Wie im Rezept
+Маленькие порции пекутся быстрее. Начинай проверять после # минут.|Small portions bake faster. Start checking after # minutes.|Kleine Portionen backen schneller. Schau ab # Minuten nach.
+Слой толще: пеки примерно # минут и убавь духовку на #–# °C.|The layer is thicker: bake about # minutes and lower the oven by #–# °C.|Die Schicht ist dicker: Backe etwa # Minuten und stell den Ofen #–# °C niedriger.
+Слой тоньше: начинай проверять уже через # минут.|The layer is thinner: start checking after # minutes.|Die Schicht ist dünner: Schau schon nach # Minuten nach.
+Толщина почти как в рецепте, поэтому время то же.|The thickness is almost the same as in the recipe, so the time stays the same.|Die Dicke ist fast wie im Rezept, also bleibt die Zeit gleich.
+Прочитать вслух|Read aloud|Vorlesen
+Шаг # из #|Step # of #|Schritt # von #
+Готово!|Done!|Fertig!
+Дальше|Next|Weiter
+Что есть дома?|What do you have at home?|Was hast du zu Hause?
+Сбросить|Reset|Zurücksetzen
+Найти продукт|Find an ingredient|Zutat suchen
+Показать блюда:|Show dishes:|Gerichte zeigen:
+Показать похожие блюда|Show similar dishes|Ähnliche Gerichte zeigen
+Можно приготовить|You can cook|Das kannst du kochen
+Не хватает:|Missing:|Es fehlt:
+и ещё #|and # more|und # weitere
+Всё есть!|You have everything!|Alles da!
+Покупки|Shopping|Einkauf
+Убрать купленное|Remove bought items|Gekauftes entfernen
+Добавить своё|Add your own|Eigenes hinzufügen
+Добавить|Add|Hinzufügen
+Список пуст|The list is empty|Die Liste ist leer
+Сегодня|Today|Heute
+Завтра|Tomorrow|Morgen
+План на неделю|Weekly plan|Wochenplan
+Составить за меня|Plan it for me|Für mich planen
+Всё в покупки|All to shopping list|Alles einkaufen
+Добавить блюдо|Add a dish|Gericht hinzufügen
+Убрать|Remove|Entfernen
+До часа|Up to an hour|Bis eine Stunde
+До двух часов|Up to two hours|Bis zwei Stunden
+Легко|Easy|Leicht
+Средне|Medium|Mittel
+Сложно|Hard|Schwer
+Для аэрогриля|For air fryer|Für die Heißluftfritteuse
+Моя оценка #–#|My rating #–#|Meine Bewertung #–#
+Без мяса|No meat|Ohne Fleisch
+Без орехов|No nuts|Ohne Nüsse
+Без молочного|No dairy|Ohne Milchprodukte
+Без глютена|No gluten|Ohne Gluten
+Без яиц|No eggs|Ohne Eier
+Без сои|No soy|Ohne Soja
+Под все условия сразу ничего не подошло|Nothing matches all the filters|Nichts passt zu allen Filtern
+Моё|Mine|Meins
+Продолжить начатый рецепт|Continue the recipe you started|Angefangenes Rezept fortsetzen
+Написать рецепт|Write a recipe|Rezept schreiben
+Вставить текст|Paste text|Text einfügen
+Мои рецепты|My recipes|Meine Rezepte
+Уже готовилось|Already cooked|Schon gekocht
+Новый рецепт|New recipe|Neues Rezept
+Заменить фото|Change photo|Foto ändern
+Добавить фото|Add photo|Foto hinzufügen
+Название|Name|Name
+Раздел|Category|Kategorie
+Порций|Servings|Portionen
+Минут|Minutes|Minuten
+Количество|Amount|Menge
+Мера|Unit|Einheit
+по вкусу|to taste|nach Geschmack
+Продукт|Ingredient|Zutat
+Убрать продукт|Remove ingredient|Zutat entfernen
+Добавить продукт|Add ingredient|Zutat hinzufügen
+Шаги|Steps|Schritte
+Шаг #|Step #|Schritt #
+мин|min|Min.
+Убрать шаг|Remove step|Schritt entfernen
+Добавить шаг|Add step|Schritt hinzufügen
+Сохранить|Save|Speichern
+Удалить рецепт|Delete recipe|Rezept löschen
+Убрать таймер|Remove timer|Timer entfernen
+Это не копия Platelore|This is not a Platelore backup|Das ist keine Platelore-Sicherung
+Восстановить копию?|Restore this backup?|Sicherung wiederherstellen?
+В копии моих рецептов: #. Всё, что сейчас сохранено в телефоне, заменится.|My recipes in the backup: #. Everything saved on this phone now will be replaced.|Eigene Rezepte in der Sicherung: #. Alles, was jetzt auf dem Handy gespeichert ist, wird ersetzt.
+Заменить|Replace|Ersetzen
+Отмена|Cancel|Abbrechen
+Нет подходящих блюд|No matching dishes|Keine passenden Gerichte
+В избранном|Added to favorites|Zu Favoriten hinzugefügt
+Убрано из избранного|Removed from favorites|Aus Favoriten entfernt
+Добавлено в «Хочу приготовить»|Added to "Want to cook"|Zu „Will ich kochen“ hinzugefügt
+Убрано из «Хочу приготовить»|Removed from "Want to cook"|Aus „Will ich kochen“ entfernt
+Для своих рецептов время аэрогриля пока не рассчитать|Air fryer times can't be worked out for your own recipes yet|Für eigene Rezepte gibt es noch keine Heißluftzeiten
+Это блюдо в аэрогриле не приготовить|This dish can't be made in an air fryer|Dieses Gericht geht nicht in der Heißluftfritteuse
+Впиши количество|Enter an amount|Gib eine Menge ein
+Рецепт пересчитан|Recipe recalculated|Rezept umgerechnet
+Добавлено в покупки|Added to shopping list|Auf der Einkaufsliste
+Когда готовим?|When are we cooking?|Wann kochen wir?
+Добавлено в план|Added to plan|Zum Plan hinzugefügt
+Что готовим?|What are we cooking?|Was kochen wir?
+Свободные дни заполнены|Free days filled|Freie Tage gefüllt
+Продукты на неделю в покупках|The week's ingredients are on the shopping list|Zutaten für die Woche sind auf der Einkaufsliste
+Мои подборки|My collections|Meine Sammlungen
+Новая подборка|New collection|Neue Sammlung
+Например: на праздник|For example: for a party|Zum Beispiel: fürs Fest
+Создать|Create|Erstellen
+Напиши название|Enter a name|Gib einen Namen ein
+Добавлено в подборку|Added to collection|Zur Sammlung hinzugefügt
+# порц.|serves #|# Portionen
+Приготовление|Method|Zubereitung
+Рецепт скопирован|Recipe copied|Rezept kopiert
+Не получилось поделиться|Could not share|Teilen hat nicht geklappt
+Вставить рецепт текстом|Paste a recipe as text|Rezept als Text einfügen
+Скопируй рецепт с любого сайта или из сообщения. Продукты и шаги разложатся сами.|Copy a recipe from any website or message. Ingredients and steps will be sorted automatically.|Kopiere ein Rezept von einer Website oder aus einer Nachricht. Zutaten und Schritte werden automatisch sortiert.
+Текст рецепта|Recipe text|Rezepttext
+Разобрать|Sort it out|Auswerten
+Здесь не видно рецепта|No recipe found here|Hier ist kein Rezept zu erkennen
+Проверь размеры формы|Check the pan size|Prüfe die Maße der Form
+Для видео нужен интернет|The video needs internet|Für das Video brauchst du Internet
+Отлично! Записано|Great! Noted|Super! Notiert
+Поделиться|Share|Teilen
+В подборку|Add to collection|In eine Sammlung
+Вернуть обычное фото|Restore the original photo|Originalfoto wiederherstellen
+Изменить рецепт|Edit recipe|Rezept bearbeiten
+Не получилось открыть фото|Could not open the photo|Foto ließ sich nicht öffnen
+мой вариант|my version|meine Version
+Выйти без сохранения?|Leave without saving?|Ohne Speichern verlassen?
+Остаться|Stay|Bleiben
+Выйти|Leave|Verlassen
+Добавь хотя бы один продукт|Add at least one ingredient|Füge mindestens eine Zutat hinzu
+Приготовь по своему вкусу.|Cook it the way you like.|Koche es nach deinem Geschmack.
+Сохранено|Saved|Gespeichert
+Удалить рецепт?|Delete recipe?|Rezept löschen?
+Вернуть его будет нельзя.|You won't be able to get it back.|Du kannst es nicht zurückholen.
+Удалить|Delete|Löschen
+Приятного аппетита!|Enjoy your meal!|Guten Appetit!
+На чём обычно готовишь|What you usually cook on|Womit kochst du meistens
+Корзина аэрогриля|Air fryer basket|Korb der Heißluftfritteuse
+Духовка|Oven|Backofen
+Ложки|Spoon measures|Löffelmaße
+Ложками|Spoons|Löffel
+В граммах|Grams|Gramm
+Не ем|I don't eat|Das esse ich nicht
+Приложение смотрит только на названия продуктов. При аллергии читай состав на упаковке.|The app only looks at ingredient names. If you have an allergy, read the label on the package.|Die App schaut nur auf die Namen der Zutaten. Bei Allergien lies die Angaben auf der Packung.
+Тема|Theme|Design
+Как в телефоне|Same as phone|Wie das Handy
+Светлая|Light|Hell
+Тёмная|Dark|Dunkel
+Язык|Language|Sprache
+Сохранить копию|Save a backup|Sicherung speichern
+Восстановить из копии|Restore from backup|Aus Sicherung wiederherstellen
+В копии твои рецепты, фото, заметки, план и списки.|The backup holds your recipes, photos, notes, plan and lists.|Die Sicherung enthält deine Rezepte, Fotos, Notizen, den Plan und die Listen.
+Не получилось загрузить язык|Could not load the language|Sprache konnte nicht geladen werden
+Копия восстановлена|Backup restored|Sicherung wiederhergestellt
+Ничего не нашлось|Nothing found|Nichts gefunden
+Главная|Home|Start
+Что дома|At home|Vorräte
+План|Plan|Plan
+Память недоступна: свои рецепты не сохранятся|Storage is unavailable: your recipes won't be saved|Speicher nicht verfügbar: Eigene Rezepte werden nicht gespeichert
+В телефоне нет голоса для этого языка|This phone has no voice for this language|Auf dem Handy fehlt eine Stimme für diese Sprache
+Овощи, фрукты, зелень|Vegetables, fruit, herbs|Gemüse, Obst, Kräuter
+Мясо и рыба|Meat and fish|Fleisch und Fisch
+Молочное и яйца|Dairy and eggs|Milchprodukte und Eier
+Бакалея|Pantry|Trockenwaren
+Специи и соусы|Spices and sauces|Gewürze und Soßen
+Напитки|Drinks|Getränke
+Другое|Other|Anderes
+Мясо|Meat|Fleisch
+Свинина|Pork|Schweinefleisch
+Рыба|Fish|Fisch
+Молочное|Dairy|Milchprodukte
+Яйца|Eggs|Eier
+Орехи|Nuts|Nüsse
+Глютен|Gluten|Gluten
+Соя|Soy|Soja
+Кавказ|Caucasus|Kaukasus
+Европа|Europe|Europa
+Средняя Азия|Central Asia|Zentralasien
+Ближний Восток|Middle East|Naher Osten
+Азия|Asia|Asien
+Америка|Americas|Amerika
+Африка|Africa|Afrika
+Утерянное|Lost recipes|Verschollenes
+Соусы|Sauces|Soßen
+Быстрое|Quick|Schnell
+Супы|Soups|Suppen
+Основное|Mains|Hauptgerichte
+Закуски|Snacks|Snacks
+Выпечка|Baking|Gebäck
+Десерты|Desserts|Desserts
+Завтраки|Breakfast|Frühstück
+Замесить тесто руками|Knead dough by hand|Teig von Hand kneten
+Слепить лодочку для хачапури|Shape a khachapuri boat|Chatschapuri-Schiffchen formen
+Собрать складки хинкали|Pleat khinkali|Chinkali falten
+Закрыть сыр в круглой лепёшке|Seal cheese in a round flatbread|Käse im runden Fladen einschließen
+Рецепт сохранился|The recipe survived|Das Rezept ist erhalten
+Восстановлен по источникам|Restored from sources|Aus Quellen rekonstruiert
+По составу и отзывам|Based on the label and reviews|Nach Zutatenliste und Berichten
+Догадка по вкусу|A guess by taste|Nach Geschmack geraten
+Политика конфиденциальности|Privacy policy|Datenschutzerklärung
